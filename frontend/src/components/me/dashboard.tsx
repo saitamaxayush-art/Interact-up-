@@ -43,10 +43,14 @@ function subscribe(cb: () => void) {
   return () => window.removeEventListener("storage", cb);
 }
 
-/** Guest dashboard built from attempts saved on this device. */
-export function Dashboard() {
-  const attempts = useSyncExternalStore(subscribe, snapshot, () => empty);
-  const streak = currentStreak(attempts);
+/**
+ * Practice dashboard. Guests see attempts saved on this device; members pass their saved
+ * attempts and server-computed streak in.
+ */
+export function Dashboard({ saved, savedStreak }: { saved?: SpeakAttempt[]; savedStreak?: number } = {}) {
+  const local = useSyncExternalStore(subscribe, snapshot, () => empty);
+  const attempts = saved ?? local;
+  const streak = savedStreak ?? currentStreak(attempts);
   const best = attempts.reduce((m, a) => Math.max(m, a.score), 0);
   const recent = [...attempts].slice(0, 12).reverse();
 

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { PageShell } from "@/components/shell/page-shell";
-import { ActionForm } from "@/components/forms/form-kit";
-import { signIn } from "@/lib/actions";
+import { SignInForm } from "@/components/auth/sign-in-form";
 import { NameBadge } from "@/components/art/stickers";
 import { Draggable } from "@/components/motion/primitives";
 
@@ -11,7 +11,13 @@ export const metadata: Metadata = {
   description: "Sign in to see your streak, Speak Booth history and event registrations.",
 };
 
-export default function LoginPage() {
+/** Reads ?next= at request time so the static shell still prerenders. */
+async function FormWithNext({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
+  const { next } = await searchParams;
+  return <SignInForm next={typeof next === "string" ? next : undefined} />;
+}
+
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <PageShell palette="paper">
       <section className="px-4 pt-36 pb-28 sm:px-8 sm:pt-44">
@@ -21,24 +27,22 @@ export default function LoginPage() {
             <p className="measure mt-6 text-xl">Sign in to keep your streak, see your Speak Booth history and manage event registrations.</p>
             <p className="mt-4">
               New here?{" "}
-              <Link href="/speak" className="font-semibold underline underline-offset-4">
-                Try the booth as a guest
+              <Link href="/signup" className="font-semibold underline underline-offset-4">
+                Create a free account
               </Link>{" "}
-              first. No account needed.
+              or{" "}
+              <Link href="/speak" className="font-semibold underline underline-offset-4">
+                try the booth as a guest
+              </Link>
+              . No account needed for that.
             </p>
             <Draggable className="mt-10 hidden w-56 lg:block" rotate={-8}>
               <NameBadge label="Member" bg="#1b1714" />
             </Draggable>
           </div>
-          <ActionForm
-            action={signIn}
-            title="Sign in"
-            submitLabel="Sign in"
-            fields={[
-              { name: "email", label: "Email", type: "email", required: true, autoComplete: "email" },
-              { name: "password", label: "Password", type: "password", required: true, autoComplete: "current-password" },
-            ]}
-          />
+          <Suspense fallback={<SignInForm />}>
+            <FormWithNext searchParams={searchParams} />
+          </Suspense>
         </div>
       </section>
     </PageShell>
