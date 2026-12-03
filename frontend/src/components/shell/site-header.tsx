@@ -1,0 +1,57 @@
+"use client";
+
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import Link from "next/link";
+import { useState } from "react";
+import { Mic, Search } from "lucide-react";
+import { Logo } from "@/components/art/stickers";
+import { Magnetic } from "@/components/motion/primitives";
+import { BackstagePass } from "./backstage-pass";
+
+/** Header objects each carry their own paper edge, so they stay legible over any band of colour. */
+export function SiteHeader({ hideBooth = false }: { hideBooth?: boolean }) {
+  const { scrollY } = useScroll();
+  const [hidden, setHidden] = useState(false);
+  const reduce = useReducedMotion();
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setHidden(y > 240 && y > prev + 4 ? true : y < prev - 4 ? false : hidden);
+  });
+
+  return (
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+      <motion.div
+        className="flex items-start justify-between gap-3 px-3 pt-3 sm:px-6 sm:pt-4"
+        animate={{ y: hidden && !reduce ? -140 : 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 30 }}
+      >
+        <Link href="/" className="pointer-events-auto block w-[112px] drop-shadow-[0_2px_0_var(--paper)] sm:w-[140px]" aria-label="InteractUp home">
+          <Logo className="w-full text-ink" />
+        </Link>
+        <div className="pointer-events-auto flex items-start gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("iu:command"))}
+            className="mt-1 hidden h-11 items-center gap-2 rounded-md border-2 border-ink bg-paper px-3 text-sm font-semibold text-paper-ink sm:flex"
+          >
+            <Search aria-hidden className="size-4" />
+            Search
+            <kbd className="rounded border border-current/40 px-1 text-xs opacity-70">Ctrl K</kbd>
+          </button>
+          {!hideBooth && (
+            <Magnetic className="mt-1">
+              <Link href="/speak" className="btn !px-3 !py-2.5 text-base whitespace-nowrap ring-2 ring-paper sm:!px-4">
+                <Mic aria-hidden className="size-4" />
+                <span className="sm:hidden">Booth</span>
+                <span className="hidden sm:inline">Try the booth</span>
+              </Link>
+            </Magnetic>
+          )}
+          <div className="-mt-3 sm:-mt-4">
+            <BackstagePass />
+          </div>
+        </div>
+      </motion.div>
+    </header>
+  );
+}

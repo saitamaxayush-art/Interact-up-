@@ -1,0 +1,195 @@
+"use client";
+
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
+import { nav, paletteSwatch } from "@/lib/site";
+import { useScrollLock } from "@/components/motion/smooth-scroll";
+
+const groups = [
+  { id: "doors", title: "Pick your door" },
+  { id: "do", title: "Do something now" },
+  { id: "about", title: "About" },
+] as const;
+
+/**
+ * The menu is a backstage pass hanging on a lanyard. Click it, or pull it down, to open.
+ * Each row carries a swatch of the page's own colour so you can see where you are going.
+ */
+export function BackstagePass() {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const reduce = useReducedMotion();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useScrollLock(open);
+
+  // Close when the route changes.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const first = panel.current?.querySelector<HTMLElement>("a,button");
+    first?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+      if (e.key === "Tab" && panel.current) {
+        const items = Array.from(panel.current.querySelectorAll<HTMLElement>("a,button"));
+        const f = items[0];
+        const l = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === f) {
+          e.preventDefault();
+          l.focus();
+        } else if (!e.shiftKey && document.activeElement === l) {
+          e.preventDefault();
+          f.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <>
+      <motion.button
+        ref={trigger}
+        type="button"
+        aria-expanded={open}
+        aria-controls="site-menu"
+        onClick={() => setOpen((v) => !v)}
+        drag={reduce ? false : "y"}
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0, bottom: 0.6 }}
+        onDragEnd={(_, info) => {
+          if (info.offset.y > 50) setOpen(true);
+        }}
+        className="group relative flex w-[88px] origin-top flex-col items-center sm:w-[104px]"
+        style={{ touchAction: "none" }}
+        animate={reduce ? undefined : { rotate: [-2.5, 2.5, -2.5] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+        {/* lanyard */}
+        <span aria-hidden className="h-6 w-4 bg-accent sm:h-8" style={{ backgroundImage: "repeating-linear-gradient(45deg, transparent 0 4px, rgba(0,0,0,0.18) 4px 6px)" }} />
+        <span aria-hidden className="-mt-1 h-3 w-7 rounded-sm border-2 border-[#1b1714] bg-[#d9d4c7]" />
+        {/* the pass */}
+        <span
+          aria-hidden
+          className="relative -mt-0.5 flex w-full flex-col items-center rounded-md border-2 border-[#1b1714] bg-[#fffdf6] px-2 pt-2.5 pb-2 text-[#1b1714] shadow-[3px_4px_0_rgba(0,0,0,0.25)] transition-transform group-hover:translate-y-1"
+        >
+          <span className="mb-1.5 h-1.5 w-8 rounded-sm bg-[#1b1714]/80" />
+          <span className="display text-[0.95rem] leading-none sm:text-lg">{open ? "Close" : "Backstage"}</span>
+          <span className="display text-[0.95rem] leading-none text-accent sm:text-lg">{open ? "pass" : "pass"}</span>
+          <span className="hand mt-1 text-[0.8rem] leading-none opacity-75">{open ? "tap to close" : "pull me"}</span>
+        </span>
+      </motion.button>
+
+      <AnimatePresence>
+        {open && (
+          <>
+            <motion.div
+              key="scrim"
+              className="fixed inset-0 z-[60] bg-[#1b1714]/50"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+              aria-hidden
+            />
+            <motion.div
+              key="panel"
+              id="site-menu"
+              ref={panel}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Site menu"
+              data-lenis-prevent
+              className="fixed top-3 right-3 left-3 z-[70] max-h-[calc(100svh-1.5rem)] origin-top-right overflow-y-auto rounded-xl border-2 border-[#1b1714] bg-[#fffdf6] p-5 text-[#1b1714] shadow-[8px_10px_0_rgba(0,0,0,0.3)] sm:left-auto sm:w-[480px] sm:p-6"
+              initial={reduce ? { opacity: 0 } : { y: "-110%", rotate: -6 }}
+              animate={reduce ? { opacity: 1 } : { y: 0, rotate: 0 }}
+              exit={reduce ? { opacity: 0 } : { y: "-110%", rotate: 4 }}
+              transition={{ type: "spring", stiffness: 210, damping: 22 }}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <p className="hand text-xl">Where to?</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    trigger.current?.focus();
+                  }}
+                  className="grid size-10 place-items-center rounded-md border-2 border-[#1b1714] hover:bg-[#1b1714] hover:text-[#fffdf6]"
+                >
+                  <X aria-hidden className="size-5" />
+                  <span className="sr-only">Close menu</span>
+                </button>
+              </div>
+              <nav aria-label="Main">
+                {groups.map((g) => (
+                  <div key={g.id} className="mb-4">
+                    <p className="mb-1 text-sm font-semibold opacity-70">{g.title}</p>
+                    <ul>
+                      {nav
+                        .filter((n) => n.group === g.id)
+                        .map((n, i) => {
+                          const active = pathname === n.href;
+                          const sw = paletteSwatch[n.palette];
+                          return (
+                            <motion.li
+                              key={n.href}
+                              initial={reduce ? false : { x: 30, opacity: 0 }}
+                              animate={{ x: 0, opacity: 1 }}
+                              transition={{ delay: 0.12 + i * 0.04 }}
+                              className="border-b-2 border-dotted border-[#1b1714]/40"
+                            >
+                              <Link
+                                href={n.href}
+                                aria-current={active ? "page" : undefined}
+                                className="group/row flex items-center justify-between gap-3 py-2"
+                              >
+                                <span>
+                                  <span className={`display block text-[2rem] transition-transform group-hover/row:translate-x-2 sm:text-[2.5rem] ${active ? "underline decoration-4 underline-offset-4" : ""}`}>
+                                    {n.label}
+                                  </span>
+                                  <span className="block text-sm opacity-75">{n.hint}</span>
+                                </span>
+                                <span
+                                  aria-hidden
+                                  className="grid size-9 shrink-0 place-items-center rounded-md border-2 border-[#1b1714] transition-transform group-hover/row:rotate-12"
+                                  style={{ background: sw.field }}
+                                >
+                                  <span className="size-3 rounded-sm" style={{ background: sw.ink }} />
+                                </span>
+                              </Link>
+                            </motion.li>
+                          );
+                        })}
+                    </ul>
+                  </div>
+                ))}
+                <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm">
+                  <Link href="/login" className="font-semibold underline underline-offset-4">
+                    Member sign in
+                  </Link>
+                  <Link href="/verify" className="underline underline-offset-4">
+                    Verify a certificate
+                  </Link>
+                </div>
+              </nav>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

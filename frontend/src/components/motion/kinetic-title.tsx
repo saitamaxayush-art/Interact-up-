@@ -1,0 +1,100 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, type CSSProperties } from "react";
+
+// Deterministic jitter so server and client render the same tilt per letter.
+export function jitter(i: number, seed = 1) {
+  const x = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+type Props = {
+  lines: string[];
+  className?: string;
+  lineClassName?: string;
+  as?: "h1" | "h2" | "p";
+  delay?: number;
+  /** Letters lean away from the cursor, like loose type on a pinboard. */
+  reactive?: boolean;
+  tilt?: number;
+  style?: CSSProperties;
+};
+
+/**
+ * Big wobbly display headline. Letters drop in on a spring with a slight, fixed tilt each,
+ * then lean away from the pointer. Screen readers get the plain sentence.
+ */
+export function KineticTitle({ lines, className, lineClassName, as = "h1", delay = 0, reactive = true, tilt = 4, style }: Props) {
+  const reduce = useReducedMotion();
+  const wrap = useRef<HTMLElement | null>(null);
+  const Tag = as;
+
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || !reactive || reduce) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const letters = Array.from(el.querySelectorAll<HTMLElement>("[data-letter]"));
+    let raf = 0;
+    let px = -9999;
+    let py = -9999;
+    const onMove = (e: PointerEvent) => {
+      px = e.clientX;
+      py = e.clientY;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(apply);
+    };
+    const apply = () => {
+      for (const l of letters) {
+        const r = l.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const dx = cx - px;
+        const dy = cy - py;
+        const d = Math.hypot(dx, dy);
+        const reach = 180;
+        if (d < reach) {
+          const f = (1 - d / reach) ** 2;
+          l.style.transform = `translate(${(dx / d) * f * 18}px, ${(dy / d) * f * 14}px) rotate(${(dx > 0 ? 1 : -1) * f * 12}deg)`;
+        } else if (l.style.transform) {
+          l.style.transform = "";
+        }
+      }
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, [reactive, reduce]);
+
+  let n = 0;
+  return (
+    <Tag ref={wrap as never} className={className} style={style}>
+      <span className="sr-only">{lines.join(" ")}</span>
+      {lines.map((line, li) => (
+        <span key={li} aria-hidden className={`block whitespace-nowrap ${lineClassName ?? ""}`}>
+          {line.split("").map((ch, ci) => {
+            const i = n++;
+            // Rounded so server and client serialise the same transform string.
+            const rot = Math.round((jitter(i) - 0.5) * tilt * 10) / 10;
+            if (ch === " ") return <span key={ci} className="inline-block w-[0.22em]" />;
+            return (
+              <motion.span
+                key={ci}
+                className="inline-block will-change-transform"
+                initial={reduce ? false : { y: "70%", opacity: 0, rotate: rot * 4 }}
+                animate={{ y: "0%", opacity: 1, rotate: rot }}
+                transition={{ type: "spring", stiffness: 260, damping: 16, delay: delay + i * 0.03 }}
+              >
+                <span data-letter className="inline-block transition-transform duration-300 ease-out">
+                  {ch}
+                </span>
+              </motion.span>
+            );
+          })}
+        </span>
+      ))}
+    </Tag>
+  );
+}

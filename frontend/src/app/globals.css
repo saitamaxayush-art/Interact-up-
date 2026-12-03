@@ -1,0 +1,366 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Palette tokens. Each route sets data-palette on its shell.
+   field = page background, ink = text on field, paper = card surface,
+   paper-ink = text on paper, accent / pop = sticker and highlight colours,
+   deep / on-deep = the contrasting band used by footers and inverted sections.
+   ------------------------------------------------------------------ */
+:root,
+[data-palette="home"] {
+  --field: #ffc531;
+  --ink: #3d0610;
+  --accent: #e3242b;
+  --paper: #fff5da;
+  --paper-ink: #3d0610;
+  --pop: #1f5fd6;
+  --deep: #3d0610;
+  --on-deep: #ffc531;
+}
+[data-palette="students"] {
+  --field: #8fe3b0;
+  --ink: #06331f;
+  --accent: #ff5d3a;
+  --paper: #f1fff6;
+  --paper-ink: #06331f;
+  --pop: #ffc531;
+  --deep: #06331f;
+  --on-deep: #8fe3b0;
+}
+[data-palette="colleges"] {
+  --field: #8ccbff;
+  --ink: #0a2148;
+  --accent: #ff5d3a;
+  --paper: #f2f8ff;
+  --paper-ink: #0a2148;
+  --pop: #ffc531;
+  --deep: #0a2148;
+  --on-deep: #8ccbff;
+}
+[data-palette="partners"] {
+  --field: #ff6a3d;
+  --ink: #240600;
+  --accent: #ffe14d;
+  --paper: #fff0e6;
+  --paper-ink: #240600;
+  --pop: #1f5fd6;
+  --deep: #240600;
+  --on-deep: #ff6a3d;
+}
+[data-palette="community"] {
+  --field: #ffa62b;
+  --ink: #2b1200;
+  --accent: #d7263d;
+  --paper: #fff4e2;
+  --paper-ink: #2b1200;
+  --pop: #1f5fd6;
+  --deep: #2b1200;
+  --on-deep: #ffa62b;
+}
+[data-palette="speak"] {
+  --field: #14060a;
+  --ink: #ffe9b8;
+  --accent: #ffc531;
+  --paper: #2a1018;
+  --paper-ink: #ffe9b8;
+  --pop: #e3242b;
+  --deep: #ffc531;
+  --on-deep: #14060a;
+}
+[data-palette="circles"] {
+  --field: #4fd8cf;
+  --ink: #032c2a;
+  --accent: #ff5d3a;
+  --paper: #effffd;
+  --paper-ink: #032c2a;
+  --pop: #ffc531;
+  --deep: #032c2a;
+  --on-deep: #4fd8cf;
+}
+[data-palette="events"] {
+  --field: #bf1a33;
+  --ink: #fff1d9;
+  --accent: #ffc531;
+  --paper: #fff1d9;
+  --paper-ink: #3a0610;
+  --pop: #1f5fd6;
+  --deep: #3a0610;
+  --on-deep: #fff1d9;
+}
+[data-palette="streaks"] {
+  --field: #cdf54a;
+  --ink: #172100;
+  --accent: #ff5d3a;
+  --paper: #fbffe9;
+  --paper-ink: #172100;
+  --pop: #1f5fd6;
+  --deep: #172100;
+  --on-deep: #cdf54a;
+}
+[data-palette="launch"] {
+  --field: #2b4bff;
+  --ink: #f4f5ff;
+  --accent: #ffc531;
+  --paper: #f4f5ff;
+  --paper-ink: #0a1240;
+  --pop: #ff6a3d;
+  --deep: #0a1240;
+  --on-deep: #f4f5ff;
+}
+[data-palette="impact"] {
+  --field: #ece7dc;
+  --ink: #1b1714;
+  --accent: #e3242b;
+  --paper: #ffffff;
+  --paper-ink: #1b1714;
+  --pop: #1f5fd6;
+  --deep: #1b1714;
+  --on-deep: #ece7dc;
+}
+[data-palette="paper"] {
+  --field: #f3efe7;
+  --ink: #221a14;
+  --accent: #e3242b;
+  --paper: #ffffff;
+  --paper-ink: #221a14;
+  --pop: #1f5fd6;
+  --deep: #221a14;
+  --on-deep: #f3efe7;
+}
+
+@theme inline {
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-pop: var(--pop);
+  --color-deep: var(--deep);
+  --color-on-deep: var(--on-deep);
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-instrument);
+  --font-hand: var(--font-gochi);
+}
+
+html {
+  background: var(--field);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-instrument), system-ui, sans-serif;
+  background: var(--field);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+[data-palette] {
+  background: var(--field);
+  color: var(--ink);
+}
+
+/* Paper grain over everything, like the printed stock it imitates. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.08;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Display type: heavy, condensed, a little rowdy. */
+.display {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 800;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.015em;
+}
+.display-soft {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 700;
+  font-variation-settings: "wdth" 85, "opsz" 48;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+.hand {
+  font-family: var(--font-gochi), cursive;
+  line-height: 1.15;
+}
+
+.measure {
+  max-width: 62ch;
+}
+
+/* Buttons: printed-sticker feel with a hard offset shadow. Modest radius, never a pill. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 700;
+  font-variation-settings: "wdth" 85;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  padding: 0.8rem 1.15rem;
+  border-radius: 6px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--field);
+  box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--ink) 35%, transparent);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 0 color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+}
+.btn-paper {
+  background: var(--paper-ink);
+  color: var(--paper);
+  border-color: var(--paper-ink);
+}
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.card {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border: 2px solid var(--paper-ink);
+  border-radius: 10px;
+}
+
+.rule-dots {
+  border-bottom: 2px dotted currentColor;
+}
+
+/* A strip of translucent masking tape. */
+.tape {
+  position: absolute;
+  width: 96px;
+  height: 28px;
+  background: color-mix(in srgb, #efe3c4 80%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+  clip-path: polygon(3% 0, 97% 4%, 100% 100%, 0 94%);
+  z-index: 2;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.card :focus-visible {
+  outline-color: var(--paper-ink);
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--field);
+}
+
+/* Inputs */
+.field-input {
+  width: 100%;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border: 2px solid var(--paper-ink);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+  font-size: 1rem;
+}
+.field-input:focus-visible {
+  outline-color: var(--paper-ink);
+}
+.field-input[aria-invalid="true"] {
+  border-color: #b3001b;
+  border-width: 3px;
+}
+
+/* Marquee */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee var(--marquee-speed, 30s) linear infinite;
+}
+.marquee-track.reverse {
+  animation-direction: reverse;
+}
+
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.wobble {
+  animation: wobble 3s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 200;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
