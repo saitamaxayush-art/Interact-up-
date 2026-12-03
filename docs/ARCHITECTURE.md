@@ -143,14 +143,15 @@ flowchart LR
 
 ### Repository layout
 ```
-frontend/                   Next.js app (Vercel project root directory)
+frontend/                   Next.js app (Vercel root directory)
   src/app/                  routes
-  src/components/           ui/, sections/, three/, speak/
-  src/lib/                  types.ts, data/, actions/, schemas/, supabase/
+  src/components/           ui sections, motion, three, speak
+  src/lib/                  types, schemas, data/, actions/, supabase/
+backend/
   supabase/migrations/      SQL, versioned
   supabase/seed.sql         sample content, marked as sample
-  tests/                    unit and Playwright smoke tests
-  docs/                     this file, design notes, AI disclosure
+  README.md                 tables, access rules, functions, admin setup
+docs/                       this file and design notes
 ```
 
 ### Environment variables
@@ -181,7 +182,7 @@ Every phase ends with type check, lint and build.
 - Vercel's free Hobby plan is for non-commercial use. Adoption by InteractUp would need a paid plan.
 - Public figures such as member counts are self-reported and inconsistent across sources. Label them and confirm with InteractUp; invent no testimonials or partners.
 - The footer states this is a hackathon redesign concept until InteractUp adopts it.
-- The repo root holds `frontend/`; set Vercel's Root Directory to `frontend`.
+- The repo root holds `frontend/`, `backend/` and `docs/`; Vercel's Root Directory is `frontend`.
 
 ## 7. Documentation hook
 Observed on the live site on 3 December 2026: a console error, `ReferenceError: coEdPeers is not defined` in `app.js`. Useful in the "why redesign" section.

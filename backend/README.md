@@ -2,7 +2,10 @@
 
 Supabase project `hgrywaadlboayeqqhptf`, region `ap-south-1` (Mumbai). This file documents what the
 migrations in `supabase/migrations/` create and how the Next.js app talks to it. The spec lives in
-`ARCHITECTURE.md` sections 2 to 4.
+[`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) sections 2 to 4.
+
+Paths starting with `supabase/` are in this folder. Paths starting with `src/` are in
+[`../frontend`](../frontend): Server Actions and data reads are part of the Next.js app, so they live there.
 
 ## Environment variables
 
@@ -10,10 +13,11 @@ migrations in `supabase/migrations/` create and how the Next.js app talks to it.
 |---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | browser and server | yes, for live data | Project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser and server | yes, for live data | `sb_publishable_...` key. Safe in the browser because RLS covers every table |
-| `NEXT_PUBLIC_SITE_URL` | server | recommended | Public origin used in auth email links, for example `https://interactup.vercel.app` |
+| `NEXT_PUBLIC_SITE_URL` | server | recommended | Public origin used in auth email links, for example `https://interactup-redesign-ten.vercel.app` |
 | `SUPABASE_SECRET_KEY` | server only | no | Not used by the app. Keep it out of the repo and out of Vercel unless a future admin script needs it |
 
-Copy `.env.example` to `.env.local`. `.env*` is gitignored except `.env.example`.
+In `frontend/`, copy `.env.example` to `.env.local`. `.env*` is gitignored except `.env.example`. On the
+live site the values are set in the Vercel project settings.
 
 **Fallback.** When the two `NEXT_PUBLIC_SUPABASE_*` values are missing, or a query fails, every public
 read in `src/lib/data/index.ts` returns the fixtures from `src/lib/data/fixtures.ts`, public forms
@@ -169,8 +173,8 @@ request.
 
 1. **Authentication > Sign In / Providers > Email: turn off "Confirm email"** for the demo. With it on,
    sign up shows "check your email" and the built-in mailer is heavily rate limited.
-2. **Authentication > URL Configuration:** set Site URL to the deployed origin and add
-   `http://localhost:3000/**` and `https://<deployed-domain>/**` to Redirect URLs, so
+2. **Authentication > URL Configuration:** set Site URL to `https://interactup-redesign-ten.vercel.app` and add
+   `http://localhost:3000/**` and `https://interactup-redesign-ten.vercel.app/**` to Redirect URLs, so
    `/auth/callback` links work.
 3. Optional: enable Google under Providers; the callback route already handles the code exchange.
 
