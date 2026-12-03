@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, type CSSProperties } from "react";
 
 // Deterministic jitter so server and client render the same tilt per letter.
@@ -19,15 +19,20 @@ type Props = {
   reactive?: boolean;
   tilt?: number;
   style?: CSSProperties;
+  /** "mount" drops the letters in on load (heroes); "view" waits until the heading scrolls into view. */
+  trigger?: "mount" | "view";
+  id?: string;
 };
 
 /**
  * Big wobbly display headline. Letters drop in on a spring with a slight, fixed tilt each,
  * then lean away from the pointer. Screen readers get the plain sentence.
  */
-export function KineticTitle({ lines, className, lineClassName, as = "h1", delay = 0, reactive = true, tilt = 4, style }: Props) {
+export function KineticTitle({ lines, className, lineClassName, as = "h1", delay = 0, reactive = true, tilt = 4, style, trigger = "mount", id }: Props) {
   const reduce = useReducedMotion();
   const wrap = useRef<HTMLElement | null>(null);
+  const seen = useInView(wrap, { once: true, margin: "-20% 0px" });
+  const play = trigger === "mount" || seen;
   const Tag = as;
 
   useEffect(() => {
@@ -70,7 +75,7 @@ export function KineticTitle({ lines, className, lineClassName, as = "h1", delay
 
   let n = 0;
   return (
-    <Tag ref={wrap as never} className={className} style={style}>
+    <Tag ref={wrap as never} id={id} className={className} style={style}>
       <span className="sr-only">{lines.join(" ")}</span>
       {lines.map((line, li) => (
         <span key={li} aria-hidden className={`block whitespace-nowrap ${lineClassName ?? ""}`}>
@@ -84,7 +89,7 @@ export function KineticTitle({ lines, className, lineClassName, as = "h1", delay
                 key={ci}
                 className="inline-block will-change-transform"
                 initial={reduce ? false : { y: "70%", opacity: 0, rotate: rot * 4 }}
-                animate={{ y: "0%", opacity: 1, rotate: rot }}
+                animate={play ? { y: "0%", opacity: 1, rotate: rot } : undefined}
                 transition={{ type: "spring", stiffness: 260, damping: 16, delay: delay + i * 0.03 }}
               >
                 <span data-letter className="inline-block transition-transform duration-300 ease-out">

@@ -3,7 +3,8 @@ import { PageShell } from "@/components/shell/page-shell";
 import { KineticTitle } from "@/components/motion/kinetic-title";
 import { PitchDeck } from "@/components/launch/pitch-deck";
 import { ActionForm } from "@/components/forms/form-kit";
-import { Arrive } from "@/components/motion/primitives";
+import { ArchEdge, Arrive } from "@/components/motion/primitives";
+import { ScallopEdge } from "@/components/art/props";
 import { submitPitch } from "@/lib/actions";
 
 export const metadata: Metadata = {
@@ -12,9 +13,9 @@ export const metadata: Metadata = {
 };
 
 const tracks = [
-  { t: "Test your MVP", d: "Share a link or prototype. Members try it and tell you what confused them, in plain words." },
-  { t: "Find a co-founder", d: "Say what you're building and what you're missing. We introduce you to members who fit." },
-  { t: "Pitch for feedback", d: "Present to a small panel of members in five minutes. Leave with three things to fix." },
+  { t: "Test your MVP", d: "Share a link or prototype. Members try it and tell you what confused them, in plain words.", bring: "a link or a prototype", bg: "#f4f5ff", tilt: -3, place: "" },
+  { t: "Find a co-founder", d: "Say what you're building and what you're missing. We introduce you to members who fit.", bring: "what you're missing", bg: "#ffc531", tilt: 2, place: "md:mt-20" },
+  { t: "Pitch for feedback", d: "Present to a small panel of members in five minutes. Leave with three things to fix.", bring: "five minutes and a deck", bg: "#ff6a3d", tilt: -1.5, place: "md:mt-8" },
 ];
 
 export default function LaunchPage() {
@@ -28,19 +29,41 @@ export default function LaunchPage() {
         </div>
       </section>
 
-      <section className="px-4 py-16 sm:px-8" aria-labelledby="tracks-title">
+      <section className="px-4 pt-12 pb-28 sm:px-8" aria-labelledby="tracks-title">
         <div className="mx-auto max-w-7xl">
-          <h2 id="tracks-title" className="sr-only">
-            Three ways in
-          </h2>
-          <ul className="grid gap-5 md:grid-cols-3">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="tracks-title" className="display text-6xl sm:text-8xl">
+              Three ways in
+            </h2>
+            <p className="hand -rotate-2 text-2xl">pick one, or do all three</p>
+          </div>
+          {/* Each track is a slide pulled from a deck and leaned against the wall. */}
+          <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
             {tracks.map((t, i) => (
-              <li key={t.t}>
+              <li key={t.t} className={t.place}>
                 <Arrive delay={i * 0.08} className="h-full">
-                  <div className="h-full rounded-xl border-[3px] border-ink p-6">
-                    <h3 className="display text-5xl">{t.t}</h3>
+                  <article
+                    className="flex min-h-[22rem] flex-col rounded-md border-[3px] border-[#0a1240] p-5 text-[#0a1240] shadow-[10px_12px_0_rgba(10,18,64,0.55)] transition-[rotate,translate,box-shadow] duration-300 hover:-translate-y-2 hover:rotate-0 hover:shadow-[14px_18px_0_rgba(10,18,64,0.55)]"
+                    style={{ background: t.bg, rotate: `${t.tilt}deg` }}
+                  >
+                    <p className="flex items-center justify-between border-b-2 border-current pb-2 text-sm font-semibold tabular-nums">
+                      <span>
+                        Track {String(i + 1).padStart(2, "0")} / {String(tracks.length).padStart(2, "0")}
+                      </span>
+                      <span aria-hidden className="flex gap-1">
+                        {tracks.map((_, j) => (
+                          <svg key={j} viewBox="0 0 8 8" className="size-2">
+                            <rect width="8" height="8" rx="1" fill="currentColor" opacity={j === i ? 1 : 0.3} />
+                          </svg>
+                        ))}
+                      </span>
+                    </p>
+                    <h3 className="display mt-5 text-5xl lg:text-6xl">{t.t}</h3>
                     <p className="mt-3 text-lg">{t.d}</p>
-                  </div>
+                    <p className="mt-auto pt-6 text-sm font-semibold">
+                      Bring: <span className="hand text-xl font-normal">{t.bring}</span>
+                    </p>
+                  </article>
                 </Arrive>
               </li>
             ))}
@@ -48,7 +71,9 @@ export default function LaunchPage() {
         </div>
       </section>
 
-      <section className="bg-deep px-4 py-24 text-on-deep sm:px-8 sm:py-32" aria-labelledby="deck-title">
+      <ArchEdge color="var(--deep)" />
+
+      <section className="-mt-px bg-deep px-4 pt-10 pb-24 text-on-deep sm:px-8 sm:pb-32" aria-labelledby="deck-title">
         <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
           <div>
             <h2 id="deck-title" className="display text-[13vw] sm:text-8xl">
@@ -61,6 +86,7 @@ export default function LaunchPage() {
           <PitchDeck />
         </div>
       </section>
+      <ScallopEdge color="var(--deep)" count={14} className="-mt-px h-8 sm:h-12" />
 
       <section className="px-4 py-24 sm:px-8 sm:py-32" aria-labelledby="submit-title">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">

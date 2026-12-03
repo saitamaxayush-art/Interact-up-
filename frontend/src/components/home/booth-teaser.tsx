@@ -11,7 +11,7 @@ const bars = [
 /** A preview of the Speak Booth, borrowing its stage palette inside the home page. */
 export function BoothTeaser() {
   return (
-    <section data-palette="speak" className="relative overflow-hidden px-4 py-24 sm:px-8 sm:py-32" aria-labelledby="booth-title">
+    <section data-palette="speak" className="relative -mt-px overflow-hidden px-4 pt-10 pb-24 sm:px-8 sm:pt-14 sm:pb-32" aria-labelledby="booth-title">
       <div
         aria-hidden
         className="pointer-events-none absolute -top-40 left-1/2 h-[140%] w-[60%] -translate-x-1/2 opacity-30"

@@ -27,7 +27,29 @@ export function FooterPile() {
   useEffect(() => {
     const container = box.current;
     if (!container) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // No physics: the stickers are already lying in a heap along the floor.
+      const W = container.clientWidth;
+      const H = container.clientHeight;
+      const scale = W < 640 ? 0.6 : 1;
+      let x = 8;
+      items.forEach((it, idx) => {
+        const el = els.current[it.key];
+        if (!el) return;
+        const w = it.w * scale;
+        const h = it.h * scale;
+        if (x + w > W) {
+          el.style.display = "none";
+          return;
+        }
+        el.style.width = `${w}px`;
+        el.style.height = `${h}px`;
+        el.style.display = "block";
+        el.style.transform = `translate(${x}px, ${H - h - 6}px) rotate(${idx % 2 ? 8 : -6}deg)`;
+        x += w * 0.82;
+      });
+      return;
+    }
     let cleanup = () => {};
     let started = false;
 
@@ -118,7 +140,14 @@ export function FooterPile() {
   }, []);
 
   return (
-    <div ref={box} aria-hidden className="relative h-[300px] w-full cursor-grab overflow-hidden select-none sm:h-[360px]">
+    <div ref={box} aria-hidden className="relative h-[300px] w-full cursor-grab overflow-hidden select-none sm:h-[380px]">
+      {/* The wordmark the pile lands on, like SweetTape's tape rolls heaped on their name. */}
+      <p className="display pointer-events-none absolute inset-x-0 -bottom-[0.12em] text-center text-[23vw] leading-none whitespace-nowrap opacity-[0.16]">
+        InteractUp
+      </p>
+      <p className="hand pointer-events-none absolute top-4 right-4 hidden -rotate-3 text-2xl opacity-90 sm:right-8 motion-safe:[@media(pointer:fine)]:block">
+        Grab one. Throw it.
+      </p>
       {items.map((it) => (
         <div
           key={it.key}

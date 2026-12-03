@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/shell/page-shell";
 import { RailTitle } from "@/components/motion/shaky-title";
 import { Marquee } from "@/components/motion/marquee";
-import { Magnetic } from "@/components/motion/primitives";
+import { ArchEdge, Draggable, Magnetic } from "@/components/motion/primitives";
+import { PeeledSheet, ScallopEdge } from "@/components/art/props";
 import { SlotCards } from "@/components/partners/slot-cards";
 import { ActionForm } from "@/components/forms/form-kit";
 import { submitInquiry } from "@/lib/actions";
@@ -59,21 +60,38 @@ export default function PartnersPage() {
 
       <section className="px-4 py-24 sm:px-8 sm:py-32" aria-labelledby="offers-title">
         <div className="mx-auto max-w-7xl">
-          <h2 id="offers-title" className="display mb-14 text-[14vw] sm:text-8xl">
-            Ways to work together
-          </h2>
+          <div className="mb-14 flex flex-wrap items-end justify-between gap-4">
+            <h2 id="offers-title" className="display text-[14vw] sm:text-8xl">
+              Ways to work together
+            </h2>
+            <p className="hand -rotate-2 text-2xl">six slips, take the one that fits</p>
+          </div>
           <SlotCards offers={offers} />
         </div>
       </section>
 
-      <section className="bg-deep px-4 py-24 text-on-deep sm:px-8 sm:py-28">
-        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:items-center">
-          <h2 className="display text-[12vw] sm:text-7xl">Partner logos go here once agreements are signed.</h2>
-          <p className="measure text-lg opacity-90">
-            We don&apos;t show logos of organisations we haven&apos;t formally worked with. When you partner with InteractUp, you appear here with a short note on what we did together.
-          </p>
+      <ArchEdge color="var(--deep)" />
+      <section className="-mt-px bg-deep px-4 pt-10 pb-24 text-on-deep sm:px-8 sm:pb-28" aria-labelledby="logos-title">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+          <div>
+            <h2 id="logos-title" className="display text-[12vw] sm:text-7xl">
+              Partner logos go here once agreements are signed.
+            </h2>
+            <p className="measure mt-6 text-lg opacity-90">
+              We don&apos;t show logos of organisations we haven&apos;t formally worked with. When you partner with InteractUp, you appear here with a short note on what we did together.
+            </p>
+          </div>
+          {/* A sticker sheet with every sticker already peeled off: the spaces are real, the logos are not yet. */}
+          <div className="relative">
+            <PeeledSheet className="w-full -rotate-2 text-on-deep" />
+            <p className="hand absolute top-[38%] left-[8%] w-[34%] -rotate-6 text-center text-xl sm:text-2xl">your logo, after we work together</p>
+            <Draggable className="absolute -right-2 -bottom-6 w-28 sm:w-36" rotate={-14} label="Star sticker reading next">
+              <StarBadge bg="#1f5fd6" label="YOU NEXT" />
+            </Draggable>
+          </div>
         </div>
       </section>
+      <ScallopEdge color="var(--deep)" count={16} className="-mt-px h-8 sm:h-12" />
 
       <section id="enquire" className="scroll-mt-24 px-4 py-24 sm:px-8 sm:py-32" aria-labelledby="enquire-title">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">

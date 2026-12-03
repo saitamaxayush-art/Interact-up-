@@ -8,6 +8,8 @@ import { BoothTeaser } from "@/components/home/booth-teaser";
 import { ImpactStrip } from "@/components/home/impact-strip";
 import { Marquee } from "@/components/motion/marquee";
 import { MicSticker } from "@/components/art/stickers";
+import { ScallopEdge } from "@/components/art/props";
+import { ArchEdge } from "@/components/motion/primitives";
 import { getEvents, getImpactStats } from "@/lib/data";
 
 const initiatives = [
@@ -40,7 +42,10 @@ export default async function HomePage() {
       <Doors />
       <HereFor />
       <LiveTickets events={events.slice(0, 3)} />
+      {/* The booth sits in a proscenium: an arch rises into it and a valance hangs off its bottom edge. */}
+      <ArchEdge color="#14060a" />
       <BoothTeaser />
+      <ScallopEdge color="#14060a" count={14} className="-mt-px h-8 sm:h-14" />
       <ImpactStrip stats={stats} />
     </PageShell>
   );

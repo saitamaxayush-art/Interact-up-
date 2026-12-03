@@ -354,6 +354,65 @@ html.lenis body {
   overflow: clip;
 }
 
+/* Theatre sign bulbs chase in threes. Ends lit, so reduced motion shows a steady sign. */
+@keyframes bulb {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.bulb {
+  animation: bulb 1s steps(1, end) infinite;
+}
+
+/* Ruled index-card stock: a red margin line and pale blue rules, drawn as SVG so it scales cleanly. */
+.ruled {
+  background-color: #fffdf6;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='32'><rect y='31' width='8' height='1' fill='%238cb8e8'/></svg>");
+  background-position: 0 14px;
+}
+
+/* Newsprint halftone: a dot screen for printed panels on the Impact page. */
+.halftone {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><circle cx='2' cy='2' r='1.1' fill='%231b1714' fill-opacity='0.22'/></svg>");
+}
+
+/* Newspaper body copy: columns with a rule between, a dropped first letter. */
+.news-columns {
+  column-gap: 2.25rem;
+  column-rule: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.drop-cap::first-letter {
+  float: left;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 800;
+  font-variation-settings: "wdth" 75;
+  font-size: 4.6em;
+  line-height: 0.78;
+  padding: 0.08em 0.1em 0 0;
+}
+
+/* Question cards (FAQ): the card straightens and the answer unrolls when opened. */
+.qcard {
+  interpolate-size: allow-keywords;
+}
+.qcard::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    content-visibility 0.35s allow-discrete;
+}
+.qcard[open]::details-content {
+  block-size: auto;
+}
+.qcard > summary::-webkit-details-marker {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
