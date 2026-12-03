@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
+import { CalendarDays, Phone, Presentation, Puzzle, Users, type LucideIcon } from "lucide-react";
 import { PageShell } from "@/components/shell/page-shell";
 import { StampTitle } from "@/components/motion/shaky-title";
 import { HorizontalWords } from "@/components/motion/horizontal-words";
-import { Arrive, TiltCard } from "@/components/motion/primitives";
+import { ArchEdge, Draggable, StampIn } from "@/components/motion/primitives";
 import { ActionForm } from "@/components/forms/form-kit";
 import { submitInquiry } from "@/lib/actions";
-import { TicketStub } from "@/components/art/stickers";
+import { NameBadge, TicketStub } from "@/components/art/stickers";
+import { RubberStamp } from "@/components/art/props";
 
 export const metadata: Metadata = {
   title: "For colleges",
   description: "Bring the InteractUp University Immersion Program to your campus: speaking drills, team challenges and a closing showcase run by student facilitators.",
 };
 
-const steps = [
-  { t: "Call with your team", d: "We learn what your students need: placements, viva confidence, club leadership or all three." },
-  { t: "Plan the day", d: "Pick a format: half day, full day or a four-week series. We share a run sheet you can take to your principal." },
-  { t: "Drills in small groups", d: "Groups of eight to ten with a facilitator. Everyone speaks several times before lunch." },
-  { t: "Team challenge", d: "Mixed teams solve a real case and present it. Practise structure, roles and speaking under time." },
-  { t: "Closing showcase", d: "Students present to faculty and peers. Participants get certificates with public verification IDs." },
+const steps: { t: string; d: string; icon: LucideIcon; bg: string }[] = [
+  { t: "Call with your team", d: "We learn what your students need: placements, viva confidence, club leadership or all three.", icon: Phone, bg: "#f2f8ff" },
+  { t: "Plan the day", d: "Pick a format: half day, full day or a four-week series. We share a run sheet you can take to your principal.", icon: CalendarDays, bg: "#ffe08a" },
+  { t: "Drills in small groups", d: "Groups of eight to ten with a facilitator. Everyone speaks several times before lunch.", icon: Users, bg: "#f2f8ff" },
+  { t: "Team challenge", d: "Mixed teams solve a real case and present it. Practise structure, roles and speaking under time.", icon: Puzzle, bg: "#ffd2c2" },
+  { t: "Closing showcase", d: "Students present to faculty and peers. Participants get certificates with public verification IDs.", icon: Presentation, bg: "#f2f8ff" },
 ];
 
 const gets = [
@@ -55,61 +57,111 @@ export default function CollegesPage() {
       </section>
 
       <div className="px-4 sm:px-8">
-        <h2 className="display mx-auto max-w-7xl text-5xl sm:text-7xl">How a campus day works</h2>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4">
+          <StampTitle as="h2" trigger="view" lines={["How a campus", "day works"]} className="display text-[14vw] sm:text-8xl" />
+          <p className="hand mb-2 -rotate-2 text-2xl">five steps, one run sheet</p>
+        </div>
       </div>
-      <HorizontalWords height={320}>
-        {steps.map((s, i) => (
-          <article key={s.t} className="card flex h-[56vh] max-h-[460px] w-[78vw] shrink-0 flex-col justify-between p-7 sm:w-[44vw] lg:w-[34vw]" style={{ rotate: `${i % 2 ? 1.5 : -1.5}deg` }}>
-            <span className="display text-[7rem] leading-none text-accent">{i + 1}</span>
-            <div>
-              <h3 className="display-soft text-4xl">{s.t}</h3>
-              <p className="mt-3 text-lg">{s.d}</p>
-            </div>
-          </article>
-        ))}
+      <HorizontalWords height={340}>
+        <ol className="flex flex-col gap-10 motion-safe:flex-row motion-safe:items-center motion-safe:gap-[6vw]">
+          {steps.map((s, i) => {
+            const Icon = s.icon;
+            return (
+              <li key={s.t} className="relative shrink-0" style={{ rotate: `${i % 2 ? 1.5 : -1.5}deg` }}>
+                {/* the dashed route to the next folder */}
+                {i < steps.length - 1 && <span aria-hidden className="absolute top-1/2 left-full w-[6vw] border-t-4 border-dashed border-ink motion-reduce:hidden" />}
+                {/* folder tab */}
+                <span
+                  className="relative ml-6 inline-flex items-center gap-2 rounded-t-lg border-[3px] border-b-0 border-ink px-4 pt-2 pb-1 text-sm font-semibold text-ink"
+                  style={{ background: s.bg }}
+                >
+                  <Icon aria-hidden className="size-4" strokeWidth={2.5} />
+                  Step {i + 1} of {steps.length}
+                </span>
+                <article
+                  className="-mt-[3px] flex h-[52vh] max-h-[440px] min-h-[320px] w-[78vw] flex-col justify-between rounded-lg rounded-tl-none border-[3px] border-ink p-7 text-ink shadow-[8px_10px_0_rgba(10,33,72,0.35)] sm:w-[44vw] lg:w-[32vw]"
+                  style={{ background: s.bg }}
+                >
+                  <span aria-hidden className="display text-[7rem] leading-none text-transparent [-webkit-text-stroke:3px_#0a2148]">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3 className="display-soft text-4xl">{s.t}</h3>
+                    <p className="mt-3 text-lg">{s.d}</p>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ol>
         <div className="w-[60vw] shrink-0 sm:w-[30vw]">
           <TicketStub className="w-full rotate-6" bg="#0a2148" fg="#8ccbff" label="SHOWCASE" />
         </div>
       </HorizontalWords>
 
-      <section className="bg-deep px-4 py-24 text-on-deep sm:px-8 sm:py-32" aria-labelledby="gets-title">
-        <div className="mx-auto max-w-7xl">
-          <h2 id="gets-title" className="display text-[13vw] sm:text-8xl">
-            What your campus gets
-          </h2>
-          <ul className="mt-12 grid gap-6 sm:grid-cols-2">
-            {gets.map((g, i) => (
-              <li key={g.t}>
-                <Arrive delay={i * 0.08}>
-                  <TiltCard className="h-full">
-                    <div className="h-full rounded-[10px] border-2 border-on-deep p-7">
-                      <h3 className="display-soft text-3xl">{g.t}</h3>
-                      <p className="mt-3 text-lg opacity-90">{g.d}</p>
-                    </div>
-                  </TiltCard>
-                </Arrive>
-              </li>
-            ))}
-          </ul>
+      <ArchEdge color="var(--deep)" />
+      <section className="-mt-px bg-deep px-4 pt-12 pb-24 text-on-deep sm:px-8 sm:pb-32" aria-labelledby="gets-title">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 id="gets-title" className="display text-[15vw] sm:text-8xl">
+              What your campus gets
+            </h2>
+            <p className="measure mt-5 text-lg">Everything on this sheet comes with a campus day. Nothing here is an add-on.</p>
+            <Draggable className="mt-10 hidden w-56 lg:block" rotate={-8} label="Name badge sticker reading facilitator">
+              <NameBadge label="Facilitator" bg="#ff5d3a" />
+            </Draggable>
+          </div>
+
+          {/* A requisition sheet; each line gets stamped as it scrolls past. */}
+          <div className="relative rotate-1 rounded-md bg-paper p-6 text-paper-ink shadow-[12px_14px_0_rgba(0,0,0,0.35)] sm:p-10">
+            <span className="tape -top-3 left-10 -rotate-6" />
+            <span className="tape -top-3 right-10 rotate-3" />
+            <div className="flex items-end justify-between gap-4 border-b-[3px] border-paper-ink pb-4">
+              <p className="display text-4xl sm:text-5xl">Campus day kit</p>
+              <p className="text-sm font-semibold">Form IU-01</p>
+            </div>
+            <ul>
+              {gets.map((g, i) => (
+                <li key={g.t} className="relative grid grid-cols-[2.5rem_1fr] gap-x-3 border-b-2 border-dashed border-paper-ink/40 py-6 pr-0 sm:grid-cols-[3rem_1fr_9rem] sm:pr-2">
+                  <span className="display text-4xl tabular-nums">{i + 1}</span>
+                  <div>
+                    <h3 className="display-soft text-2xl sm:text-3xl">{g.t}</h3>
+                    <p className="mt-2 text-lg">{g.d}</p>
+                  </div>
+                  <span className="sr-only">Included.</span>
+                  <StampIn rotate={i % 2 ? 6 : -9} delay={0.1} className="col-start-2 mt-3 w-32 sm:col-start-3 sm:mt-0 sm:w-full sm:self-center">
+                    <RubberStamp text="INCLUDED" color="#0b6e4b" />
+                  </StampIn>
+                </li>
+              ))}
+            </ul>
+            <p className="hand mt-6 text-2xl">Signed off by the campus team, InteractUp</p>
+          </div>
         </div>
       </section>
+      <ArchEdge color="var(--field)" className="h-[8vw] max-h-32 bg-deep" />
 
-      <section className="px-4 py-24 sm:px-8 sm:py-32" aria-labelledby="faq-title">
+      <section className="px-4 pt-12 pb-24 sm:px-8 sm:pb-32" aria-labelledby="faq-title">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2">
           <div>
             <h2 id="faq-title" className="display text-6xl sm:text-7xl">
               Questions faculty ask
             </h2>
-            <div className="mt-8 space-y-3">
-              {faqs.map((f) => (
-                <details key={f.q} className="group rounded-lg border-[3px] border-ink p-5 open:bg-paper open:text-paper-ink">
-                  <summary className="display-soft flex cursor-pointer list-none items-center justify-between gap-4 text-2xl">
-                    {f.q}
-                    <span aria-hidden className="text-3xl transition-transform group-open:rotate-45">
-                      +
-                    </span>
+            <p className="mt-3 text-lg">Tap a card to turn it over.</p>
+            <div className="mt-8 space-y-5">
+              {faqs.map((f, i) => (
+                <details
+                  key={f.q}
+                  className={`qcard group ruled relative rounded-md border-2 border-paper-ink text-paper-ink shadow-[6px_7px_0_rgba(10,33,72,0.3)] transition-[rotate,translate,box-shadow] duration-300 open:translate-x-1 open:-translate-y-1 open:rotate-0 open:shadow-[10px_12px_0_rgba(10,33,72,0.3)] ${i % 2 ? "rotate-[0.8deg]" : "rotate-[-0.8deg]"}`}
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 border-b-2 border-[#e3242b] p-5">
+                    <span className="display-soft text-2xl">{f.q}</span>
+                    <svg aria-hidden viewBox="0 0 40 40" className="size-10 shrink-0 transition-transform duration-300 group-open:rotate-[135deg]">
+                      <circle cx="20" cy="20" r="18" fill="#0a2148" />
+                      <path d="M20 11 V29 M11 20 H29" stroke="#f2f8ff" strokeWidth="4" strokeLinecap="round" />
+                    </svg>
                   </summary>
-                  <p className="mt-3 text-lg">{f.a}</p>
+                  <p className="lines px-5 pb-5 text-lg">{f.a}</p>
                 </details>
               ))}
             </div>

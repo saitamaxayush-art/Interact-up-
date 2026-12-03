@@ -53,32 +53,50 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
       <section className="px-4 pb-28 sm:px-8">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <dl className="grid gap-6 border-y-2 border-ink/50 py-6 sm:grid-cols-3">
-              <div>
-                <dt className="text-sm font-semibold opacity-80">When</dt>
-                <dd className="display-soft mt-1 text-2xl">{fullDate(event.startsAt)}</dd>
-                <dd>{time(event.startsAt)} IST</dd>
+            {/* The key facts, printed on an admission ticket with a tear-off stub. */}
+            <div className="relative flex rotate-[-0.6deg] bg-paper text-paper-ink shadow-[10px_12px_0_rgba(58,6,16,0.45)]">
+              <dl className="grid flex-1 gap-5 p-6 sm:grid-cols-3 sm:p-7 lg:grid-cols-1 xl:grid-cols-3">
+                <div>
+                  <dt className="text-sm font-semibold">When</dt>
+                  <dd className="display-soft mt-1 text-2xl">{fullDate(event.startsAt)}</dd>
+                  <dd>{time(event.startsAt)} IST</dd>
+                </div>
+                <div className="sm:border-l-2 sm:border-dashed sm:border-paper-ink/40 sm:pl-5 lg:border-l-0 lg:pl-0 xl:border-l-2 xl:pl-5">
+                  <dt className="text-sm font-semibold">Where</dt>
+                  <dd className="display-soft mt-1 text-2xl">{event.format === "Online" ? "Online" : event.city}</dd>
+                  <dd>{event.format === "Online" ? "Link sent after registering" : "Venue sent after registering"}</dd>
+                </div>
+                <div className="sm:border-l-2 sm:border-dashed sm:border-paper-ink/40 sm:pl-5 lg:border-l-0 lg:pl-0 xl:border-l-2 xl:pl-5">
+                  <dt className="text-sm font-semibold">Places</dt>
+                  <dd className="display-soft mt-1 text-2xl">{event.capacity ? `${event.capacity} people` : "Open"}</dd>
+                  <dd>Free to attend</dd>
+                </div>
+              </dl>
+              <div aria-hidden className="hidden w-24 shrink-0 items-center justify-center border-l-[3px] border-dashed border-paper-ink/60 sm:flex">
+                <span className="display -rotate-90 text-4xl whitespace-nowrap">Admit one</span>
               </div>
-              <div>
-                <dt className="text-sm font-semibold opacity-80">Where</dt>
-                <dd className="display-soft mt-1 text-2xl">{event.format === "Online" ? "Online" : event.city}</dd>
-                <dd>{event.format === "Online" ? "Link sent after registering" : "Venue sent after registering"}</dd>
-              </div>
-              <div>
-                <dt className="text-sm font-semibold opacity-80">Places</dt>
-                <dd className="display-soft mt-1 text-2xl">{event.capacity ? `${event.capacity} people` : "Open"}</dd>
-                <dd>Free to attend</dd>
-              </div>
-            </dl>
-            <p className="measure mt-8 text-xl">{event.summary}</p>
-            <h2 className="display-soft mt-10 text-3xl">What to expect</h2>
-            <ul className="mt-4 space-y-3 text-lg">
-              {event.details.map((d) => (
-                <li key={d} className="border-b-2 border-dotted border-ink/40 pb-3">
-                  {d}
+              <svg aria-hidden viewBox="0 0 20 20" className="absolute top-1/2 -left-3 size-6 -translate-y-1/2">
+                <circle cx="10" cy="10" r="10" fill="var(--field)" />
+              </svg>
+              <svg aria-hidden viewBox="0 0 20 20" className="absolute top-1/2 -right-3 size-6 -translate-y-1/2">
+                <circle cx="10" cy="10" r="10" fill="var(--field)" />
+              </svg>
+            </div>
+            <p className="measure mt-10 text-xl">{event.summary}</p>
+            <h2 className="display mt-12 text-5xl sm:text-6xl">What to expect</h2>
+            {/* The run of show, written out on cue cards. */}
+            <ol className="mt-6 grid gap-5 sm:grid-cols-2">
+              {event.details.map((d, i) => (
+                <li
+                  key={d}
+                  className="ruled relative rounded-md p-5 pt-4 text-[#1b1714] shadow-[5px_6px_0_rgba(58,6,16,0.4)]"
+                  style={{ rotate: `${i % 2 ? 1.2 : -1}deg` }}
+                >
+                  <span className="hand block border-b-2 border-[#e3242b] pb-1 text-xl">Cue {i + 1}</span>
+                  <span className="lines mt-1 block text-lg">{d}</span>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
           <ActionForm
             action={registerForEvent}

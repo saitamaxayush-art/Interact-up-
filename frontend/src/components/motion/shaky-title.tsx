@@ -35,24 +35,42 @@ export function ShakyTitle({ lines, className }: { lines: string[]; className?: 
 }
 
 /** Letters stamp down one by one like a rubber stamp on a form. Used on the Colleges page. */
-export function StampTitle({ lines, className }: { lines: string[]; className?: string }) {
+export function StampTitle({
+  lines,
+  className,
+  as = "h1",
+  trigger = "mount",
+  id,
+}: {
+  lines: string[];
+  className?: string;
+  as?: "h1" | "h2";
+  /** "mount" stamps on page load (heroes); "view" waits until the heading scrolls into view. */
+  trigger?: "mount" | "view";
+  id?: string;
+}) {
   const reduce = useReducedMotion();
+  const Tag = as;
+  const base = trigger === "mount" ? 1.1 : 0;
   let n = 0;
   return (
-    <h1 className={className}>
+    <Tag className={className} id={id}>
       <span className="sr-only">{lines.join(" ")}</span>
       {lines.map((line, li) => (
         <span key={li} aria-hidden className="block whitespace-nowrap">
           {line.split(" ").map((word, wi) => {
             const i = n++;
             const r = Math.round((jitter(i, 4) - 0.5) * 8 * 10) / 10;
+            const to = { scale: 1, opacity: 1, rotate: r };
             return (
               <motion.span
                 key={wi}
                 className="mr-[0.22em] inline-block"
                 initial={reduce ? false : { scale: 2.4, opacity: 0, rotate: r * 3 }}
-                animate={{ scale: 1, opacity: 1, rotate: r }}
-                transition={{ type: "spring", stiffness: 500, damping: 22, delay: 1.1 + i * 0.22 }}
+                animate={trigger === "mount" ? to : undefined}
+                whileInView={trigger === "view" ? to : undefined}
+                viewport={{ once: true, margin: "-15% 0px" }}
+                transition={{ type: "spring", stiffness: 500, damping: 22, delay: base + i * 0.16 }}
               >
                 {word}
               </motion.span>
@@ -60,7 +78,7 @@ export function StampTitle({ lines, className }: { lines: string[]; className?: 
           })}
         </span>
       ))}
-    </h1>
+    </Tag>
   );
 }
 

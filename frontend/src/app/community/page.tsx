@@ -4,6 +4,7 @@ import { PageShell } from "@/components/shell/page-shell";
 import { KineticTitle } from "@/components/motion/kinetic-title";
 import { PolaroidFan } from "@/components/community/polaroid-fan";
 import { Marquee } from "@/components/motion/marquee";
+import { BinderRings, PushPin } from "@/components/art/props";
 import { getAnnouncements, getEvents, WHATSAPP_URL } from "@/lib/data";
 import { cap, dayNum, monthShort } from "@/lib/format";
 
@@ -46,7 +47,7 @@ export default async function CommunityPage() {
             {announcements.map((a, i) => (
               <li key={a.id} className="group origin-top transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:rotate-3" style={{ rotate: `${(i - 1) * 2}deg` }}>
                 <article className="relative bg-[#fffdf6] p-6 pt-8 text-[#2b1200] shadow-[4px_8px_0_rgba(0,0,0,0.25)]">
-                  <span aria-hidden className="absolute -top-3 left-1/2 size-6 -translate-x-1/2 rounded-full border-2 border-black/30 shadow" style={{ background: pinColors[i % 3] }} />
+                  <PushPin className="absolute -top-4 left-1/2 size-8 -translate-x-1/2" color={pinColors[i % 3]} />
                   <time dateTime={a.publishedAt} className="text-sm font-semibold opacity-75">
                     {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(new Date(a.publishedAt))}
                   </time>
@@ -89,18 +90,29 @@ export default async function CommunityPage() {
               See all events
             </Link>
           </div>
-          <ul className="mt-10 border-t-[3px] border-ink">
-            {events.slice(0, 4).map((e) => (
-              <li key={e.id} className="border-b-[3px] border-ink">
-                <Link href={`/events/${e.slug}`} className="group grid grid-cols-[auto_1fr] items-center gap-5 py-5 sm:grid-cols-[auto_1fr_auto]">
-                  <span className="display w-24 text-6xl tabular-nums">{dayNum(e.startsAt)}</span>
-                  <span>
-                    <span className="display-soft block text-2xl group-hover:underline sm:text-3xl">{e.title}</span>
-                    <span className="text-sm font-semibold opacity-80">
-                      {monthShort(e.startsAt)}, {e.city}, {cap(e.kind)}
+          {/* Tear-off calendar pads, one per event. Hovering lifts the top sheet off the pad. */}
+          <ul className="mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+            {events.slice(0, 4).map((e, i) => (
+              <li key={e.id} style={{ rotate: `${[-2, 1.5, -1, 2.5][i % 4]}deg` }} className={i % 2 ? "lg:mt-10" : ""}>
+                <Link href={`/events/${e.slug}`} className="group relative block perspective-[700px] focus-visible:outline-offset-8">
+                  <BinderRings count={3} className="absolute -top-4 left-1/2 z-20 w-28 -translate-x-1/2" />
+                  {/* the sheets underneath */}
+                  <span aria-hidden className="absolute inset-0 translate-x-1.5 translate-y-2 rounded-md bg-[#e8d9bf] shadow-[4px_6px_0_rgba(43,18,0,0.35)]" />
+                  <span aria-hidden className="absolute inset-0 translate-x-0.5 translate-y-1 rounded-md bg-[#f3e6cf]" />
+                  <span className="relative block origin-top overflow-hidden rounded-md bg-paper text-paper-ink transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:-translate-y-1 group-hover:rotate-x-[18deg] group-focus-visible:-translate-y-1">
+                    <span className="block bg-[#b3001b] px-4 pt-5 pb-2 text-center text-sm font-semibold text-white">
+                      {monthShort(e.startsAt)}
+                    </span>
+                    <span className="display block pt-3 text-center text-[7.5rem] leading-[0.85] tabular-nums">{dayNum(e.startsAt)}</span>
+                    <span className="block px-5 pt-2 pb-5">
+                      <span className="block text-center text-sm font-semibold">
+                        {cap(e.kind)}, {e.city}
+                      </span>
+                      <span className="display-soft mt-3 block text-2xl">{e.title}</span>
+                      <span className="mt-3 block font-bold underline decoration-2 underline-offset-4 group-hover:decoration-4">Details and registration</span>
+                      {e.sample && <span className="mt-2 block text-xs font-semibold">Sample listing</span>}
                     </span>
                   </span>
-                  <span className="hidden font-bold underline underline-offset-4 sm:block">Details</span>
                 </Link>
               </li>
             ))}

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/shell/page-shell";
 import { KineticTitle } from "@/components/motion/kinetic-title";
 import { CircleQuiz } from "@/components/circles/circle-quiz";
-import { Arrive } from "@/components/motion/primitives";
+import Link from "next/link";
+import { ArchEdge } from "@/components/motion/primitives";
+import { ScallopEdge } from "@/components/art/props";
+import { CircleDirectory } from "@/components/circles/circle-directory";
 import { getCircles } from "@/lib/data";
-import { cap } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Find your circle",
@@ -25,35 +27,37 @@ export default async function CirclesPage() {
         </div>
       </section>
 
-      <section className="px-4 pb-28 sm:px-8" aria-label="Circle quiz">
+      <section id="quiz" className="scroll-mt-24 px-4 pb-28 sm:px-8" aria-label="Circle quiz">
         <CircleQuiz circles={circles} />
       </section>
 
-      <section className="bg-deep px-4 py-24 text-on-deep sm:px-8 sm:py-28" aria-labelledby="all-title">
+      <ArchEdge color="var(--deep)" />
+      <section className="-mt-px bg-deep px-4 pt-10 pb-32 text-on-deep sm:px-8 sm:pb-40" aria-labelledby="all-title">
         <div className="mx-auto max-w-7xl">
-          <h2 id="all-title" className="display text-6xl sm:text-8xl">
-            Every circle
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h2 id="all-title" className="display text-[17vw] sm:text-9xl">
+              Every circle
+            </h2>
+            <p className="measure text-lg md:max-w-sm">Nine circles. The rim of each seal says how that circle meets.</p>
+          </div>
+          <CircleDirectory circles={circles} />
+        </div>
+      </section>
+      <ScallopEdge color="var(--deep)" count={12} className="-mt-px h-8 sm:h-14" />
+
+      <section className="px-4 pt-20 pb-24 sm:px-8" aria-labelledby="unsure-title">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <h2 id="unsure-title" className="display text-[14vw] sm:text-8xl">
+            Still deciding?
           </h2>
-          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {circles.map((c, i) => (
-              <li key={c.id}>
-                <Arrive delay={(i % 3) * 0.06} className="h-full">
-                  <article className="flex h-full flex-col rounded-xl border-2 border-on-deep/60 p-6">
-                    <h3 className="display-soft text-3xl">{c.name}</h3>
-                    <p className="mt-2 flex-1 opacity-90">{c.summary}</p>
-                    <p className="mt-4 text-sm font-semibold">{c.format}</p>
-                    <ul className="mt-3 flex flex-wrap gap-2" aria-label="Topics">
-                      {c.tags.map((t) => (
-                        <li key={t} className="rounded-sm border border-on-deep/60 px-2 py-0.5 text-xs font-semibold">
-                          {cap(t)}
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                </Arrive>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-wrap gap-3">
+            <a href="#quiz" className="btn text-lg">
+              Take the quiz again
+            </a>
+            <Link href="/speak" className="btn btn-ghost text-lg">
+              Warm up in the booth
+            </Link>
+          </div>
         </div>
       </section>
     </PageShell>

@@ -20,12 +20,15 @@ export function Draggable({
   rotate = 0,
   float = true,
   label,
+  snapBack = false,
 }: {
   children: ReactNode;
   className?: string;
   rotate?: number;
   float?: boolean;
   label?: string;
+  /** Spring back to where it was stuck once let go. Use when the prop carries content people read in place. */
+  snapBack?: boolean;
 }) {
   const reduce = useReducedMotion();
   return (
@@ -33,6 +36,7 @@ export function Draggable({
       className={`touch-none select-none ${className ?? ""}`}
       style={{ rotate }}
       drag={!reduce}
+      dragSnapToOrigin={snapBack}
       dragMomentum
       dragElastic={0.4}
       whileHover={reduce ? undefined : { scale: 1.05, rotate: rotate + 4 }}
@@ -176,6 +180,26 @@ export function DrawOnScroll({ d, className, viewBox, strokeWidth = 4 }: { d: st
         <motion.path d={d} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" style={reduce ? undefined : { pathLength: len }} />
       </svg>
     </div>
+  );
+}
+
+/**
+ * Thumps down like a rubber stamp the first time it scrolls into view.
+ * Reduced motion: already stamped.
+ */
+export function StampIn({ children, className, rotate = -8, delay = 0 }: { children: ReactNode; className?: string; rotate?: number; delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduce ? false : { scale: 2.2, opacity: 0, rotate: rotate - 18 }}
+      whileInView={{ scale: 1, opacity: 1, rotate }}
+      style={reduce ? { rotate } : undefined}
+      viewport={{ once: true, margin: "-15% 0px" }}
+      transition={{ type: "spring", stiffness: 520, damping: 20, delay }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
