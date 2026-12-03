@@ -161,7 +161,7 @@ export default function CollegesPage() {
                       <path d="M20 11 V29 M11 20 H29" stroke="#f2f8ff" strokeWidth="4" strokeLinecap="round" />
                     </svg>
                   </summary>
-                  <p className="p-5 pt-3 text-lg leading-8">{f.a}</p>
+                  <p className="lines px-5 pb-5 text-lg">{f.a}</p>
                 </details>
               ))}
             </div>

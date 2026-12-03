@@ -29,7 +29,7 @@ export default function NotFound() {
                 >
                   <span className="hand block border-b-2 border-[#e3242b] pb-1 text-xl">{c.cue}</span>
                   <span className="display mt-3 block text-4xl">{c.label}</span>
-                  <span className="mt-2 block leading-8">{c.note}</span>
+                  <span className="lines mt-1 block">{c.note}</span>
                 </Link>
               </li>
             ))}

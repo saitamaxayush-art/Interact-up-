@@ -368,11 +368,15 @@ html.lenis body {
   animation: bulb 1s steps(1, end) infinite;
 }
 
-/* Ruled index-card stock: a red margin line and pale blue rules, drawn as SVG so it scales cleanly. */
+/* Index-card stock. Put .lines on a text block to rule it: pale blue rules sit under each 2rem line. */
 .ruled {
   background-color: #fffdf6;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='32'><rect y='31' width='8' height='1' fill='%238cb8e8'/></svg>");
-  background-position: 0 14px;
+}
+.lines {
+  line-height: 2rem;
+  padding-top: 0.75rem;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='32'><rect y='31' width='8' height='1.2' fill='%238cb8e8'/></svg>");
+  background-position: 0 0.4rem;
 }
 
 /* Newsprint halftone: a dot screen for printed panels on the Impact page. */

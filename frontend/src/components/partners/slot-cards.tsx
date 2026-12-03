@@ -31,7 +31,7 @@ function Slot({ o, i }: { o: Offer; i: number }) {
           <div className="bg-paper p-6 text-paper-ink">
             <p className="flex justify-between border-b-2 border-dashed border-current/40 pb-2 text-sm font-semibold tabular-nums">
               <span>Option {String(i + 1).padStart(2, "0")}</span>
-              <span aria-hidden>InteractUp partnerships</span>
+              <span aria-hidden>Partners desk</span>
             </p>
             <h3 className="display mt-4 text-4xl">{o.t}</h3>
             <p className="mt-3 text-lg">{o.d}</p>

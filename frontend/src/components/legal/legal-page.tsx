@@ -22,7 +22,7 @@ export function LegalPage({ title, updated, intro, sections }: { title: string; 
             <nav aria-label="On this page" className="lg:sticky lg:top-28 lg:self-start">
               <div className="ruled rounded-md p-5 pt-4 text-[#1b1714] shadow-[5px_6px_0_rgba(34,26,20,0.25)]">
                 <p className="hand border-b-2 border-[#e3242b] pb-1 text-xl">On this page</p>
-                <ol className="mt-2 text-[0.95rem] leading-8">
+                <ol className="lines mt-1 text-[0.95rem]">
                   {sections.map((s, i) => (
                     <li key={s.id}>
                       <a href={`#${s.id}`} className="underline-offset-4 hover:underline">

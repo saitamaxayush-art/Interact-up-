@@ -55,18 +55,18 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
           <div>
             {/* The key facts, printed on an admission ticket with a tear-off stub. */}
             <div className="relative flex rotate-[-0.6deg] bg-paper text-paper-ink shadow-[10px_12px_0_rgba(58,6,16,0.45)]">
-              <dl className="grid flex-1 gap-5 p-6 sm:grid-cols-3 sm:p-7">
+              <dl className="grid flex-1 gap-5 p-6 sm:grid-cols-3 sm:p-7 lg:grid-cols-1 xl:grid-cols-3">
                 <div>
                   <dt className="text-sm font-semibold">When</dt>
                   <dd className="display-soft mt-1 text-2xl">{fullDate(event.startsAt)}</dd>
                   <dd>{time(event.startsAt)} IST</dd>
                 </div>
-                <div className="sm:border-l-2 sm:border-dashed sm:border-paper-ink/40 sm:pl-5">
+                <div className="sm:border-l-2 sm:border-dashed sm:border-paper-ink/40 sm:pl-5 lg:border-l-0 lg:pl-0 xl:border-l-2 xl:pl-5">
                   <dt className="text-sm font-semibold">Where</dt>
                   <dd className="display-soft mt-1 text-2xl">{event.format === "Online" ? "Online" : event.city}</dd>
                   <dd>{event.format === "Online" ? "Link sent after registering" : "Venue sent after registering"}</dd>
                 </div>
-                <div className="sm:border-l-2 sm:border-dashed sm:border-paper-ink/40 sm:pl-5">
+                <div className="sm:border-l-2 sm:border-dashed sm:border-paper-ink/40 sm:pl-5 lg:border-l-0 lg:pl-0 xl:border-l-2 xl:pl-5">
                   <dt className="text-sm font-semibold">Places</dt>
                   <dd className="display-soft mt-1 text-2xl">{event.capacity ? `${event.capacity} people` : "Open"}</dd>
                   <dd>Free to attend</dd>
@@ -93,7 +93,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
                   style={{ rotate: `${i % 2 ? 1.2 : -1}deg` }}
                 >
                   <span className="hand block border-b-2 border-[#e3242b] pb-1 text-xl">Cue {i + 1}</span>
-                  <span className="mt-3 block text-lg leading-8">{d}</span>
+                  <span className="lines mt-1 block text-lg">{d}</span>
                 </li>
               ))}
             </ol>

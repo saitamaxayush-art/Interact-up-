@@ -36,7 +36,7 @@ export default async function VerifyCodePage({ params }: PageProps<"/verify/[cod
                 <div className="ruled relative mt-10 -rotate-1 rounded-md p-6 pt-5 text-[#1b1714] shadow-[6px_8px_0_rgba(34,26,20,0.3)]">
                   <span className="tape -top-3 right-8 rotate-6" />
                   <p className="hand border-b-2 border-[#e3242b] pb-1 text-2xl">What this confirms</p>
-                  <ul className="mt-3 space-y-0 text-lg leading-8">
+                  <ul className="lines mt-1 text-lg">
                     <li>The holder kept a {cert.streakDays}-day practice streak.</li>
                     <li>InteractUp issued it under ID {cert.code}.</li>
                     <li>It recognises practice, not speaking skill.</li>

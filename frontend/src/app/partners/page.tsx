@@ -3,7 +3,7 @@ import { PageShell } from "@/components/shell/page-shell";
 import { RailTitle } from "@/components/motion/shaky-title";
 import { Marquee } from "@/components/motion/marquee";
 import { ArchEdge, Draggable, Magnetic } from "@/components/motion/primitives";
-import { PeeledSheet, ScallopEdge } from "@/components/art/props";
+import { HandArrow, PeeledSheet, ScallopEdge } from "@/components/art/props";
 import { SlotCards } from "@/components/partners/slot-cards";
 import { ActionForm } from "@/components/forms/form-kit";
 import { submitInquiry } from "@/lib/actions";
@@ -84,8 +84,11 @@ export default function PartnersPage() {
           {/* A sticker sheet with every sticker already peeled off: the spaces are real, the logos are not yet. */}
           <div className="relative">
             <PeeledSheet className="w-full -rotate-2 text-on-deep" />
-            <p className="hand absolute top-[38%] left-[8%] w-[34%] -rotate-6 text-center text-xl sm:text-2xl">your logo, after we work together</p>
-            <Draggable className="absolute -right-2 -bottom-6 w-28 sm:w-36" rotate={-14} label="Star sticker reading next">
+            <p className="hand mt-6 ml-4 flex items-start gap-2 text-2xl">
+              <HandArrow className="w-14 shrink-0 -scale-y-100 -rotate-12" />
+              your logo goes in one of these, after we work together
+            </p>
+            <Draggable className="absolute -top-8 right-0 w-28 sm:w-36" rotate={-14} label="Star sticker reading next">
               <StarBadge bg="#1f5fd6" label="YOU NEXT" />
             </Draggable>
           </div>

@@ -65,7 +65,7 @@ export function RubberStamp({ text, sub, className, color = "#b3001b" }: { text:
       <defs>
         <filter id={fid} x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n" />
-          <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.15" result="m" />
+          <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.3" result="m" />
           <feComposite in="SourceGraphic" in2="m" operator="in" />
         </filter>
       </defs>
