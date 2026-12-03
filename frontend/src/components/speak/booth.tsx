@@ -10,6 +10,7 @@ import { useMicLevel } from "@/lib/use-mic-level";
 import { getRecognition, speechSupported, type Recognition } from "@/lib/speech";
 import { FILLER_RE, countFillers, saveAttempt, scoreAttempt, timerOnlyScore, type Breakdown } from "@/lib/speak-score";
 import { CountUp } from "@/components/motion/primitives";
+import { saveSpeakAttempt } from "@/lib/actions";
 import { MicSticker } from "@/components/art/stickers";
 import { useLenis } from "@/components/motion/smooth-scroll";
 
@@ -242,6 +243,7 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
     const p = promptRef.current;
     setResult({ ...scored, metrics, prompt: p.text });
     saveAttempt({ id: `${Date.now()}`, promptId: p.id, promptText: p.text, createdAt: new Date().toISOString(), score: scored.score, metrics });
+    try { void saveSpeakAttempt({ promptId: p.id, promptText: p.text, score: scored.score, metrics }).catch(() => {}); } catch {}
     phaseRef.current = "result";
     setPhase("result");
   }, [stopMic, stopRecognition]);
@@ -320,6 +322,7 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
     const parts: Breakdown = selfQuestions.map((q, i) => ({ key: `q${i}`, label: q, value: (ratings[i] - 1) / 4, note: `You rated this ${ratings[i]} out of 5.` }));
     setResult({ score, parts, metrics, prompt: p.text, tip: "Try a voice round next time for an automatic scorecard on pauses and volume." });
     saveAttempt({ id: `${Date.now()}`, promptId: p.id, promptText: p.text, createdAt: new Date().toISOString(), score, metrics });
+    try { void saveSpeakAttempt({ promptId: p.id, promptText: p.text, score, metrics }).catch(() => {}); } catch {}
     phaseRef.current = "result";
     setPhase("result");
   };

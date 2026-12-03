@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import type { Circle } from "@/lib/types";
+import { saveQuizResult } from "@/lib/actions";
 
 type Option = { label: string; boost: Record<string, number> };
 type Question = { q: string; options: Option[] };
@@ -87,6 +88,7 @@ export function CircleQuiz({ circles }: { circles: Circle[] }) {
       } catch {
         /* ignore */
       }
+      try { const s: Record<string, number> = {}; next.forEach((a, qi) => Object.entries(questions[qi].options[a].boost).forEach(([k, v]) => (s[k] = (s[k] ?? 0) + v))); void saveQuizResult({ answers: next, matchedSlugs: Object.keys(s).sort((x, y) => s[y] - s[x]).slice(0, 3) }).catch(() => {}); } catch {}
     }
   };
 
