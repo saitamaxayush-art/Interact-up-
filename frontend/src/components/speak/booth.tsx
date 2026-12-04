@@ -253,6 +253,8 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
   // 3, 2, 1 countdown (also samples room noise for the voice threshold)
   useEffect(() => {
     if (phase !== "countdown") return;
+    // Silent in voice rounds: the mic is already open and measuring the room.
+    play("count", 1, false, count === 0 ? 0 : 1);
     if (count === 0) {
       phaseRef.current = "live";
       startAt.current = performance.now();
@@ -393,6 +395,8 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
                     <button
                       key={d}
                       type="button"
+                      data-sound="note"
+                      data-step={["any", "warm-up", "steady", "stretch"].indexOf(d)}
                       aria-pressed={difficulty === d}
                       onClick={() => {
                         setDifficulty(d);
@@ -422,7 +426,7 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
                   </motion.blockquote>
                 </AnimatePresence>
                 {phase === "setup" && (
-                  <button type="button" onClick={shuffle} className="mt-3 inline-flex items-center gap-2 font-semibold underline underline-offset-4">
+                  <button type="button" data-sound="flick" onClick={shuffle} className="mt-3 inline-flex items-center gap-2 font-semibold underline underline-offset-4">
                     <Shuffle aria-hidden className="size-4" /> Different topic
                   </button>
                 )}
@@ -498,7 +502,7 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
                     <div className="flex gap-2">
                       {[1, 2, 3, 4, 5].map((n) => (
                         <label key={n} className={`grid size-11 cursor-pointer place-items-center rounded-md border-2 border-paper-ink font-bold ${ratings[qi] === n ? "bg-accent text-[#14060a]" : ""}`}>
-                          <input type="radio" name={`q${qi}`} value={n} className="sr-only" checked={ratings[qi] === n} onChange={() => setRatings((r) => r.map((v, i) => (i === qi ? n : v)))} />
+                          <input type="radio" data-sound="note" data-step={n - 1} name={`q${qi}`} value={n} className="sr-only" checked={ratings[qi] === n} onChange={() => setRatings((r) => r.map((v, i) => (i === qi ? n : v)))} />
                           {n}
                         </label>
                       ))}

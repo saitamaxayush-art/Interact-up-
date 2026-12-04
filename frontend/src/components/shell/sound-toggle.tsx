@@ -16,11 +16,22 @@ export function SoundToggle() {
     const onClick = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.(pressable);
       if (!el || el.closest("[data-sound-switch]")) return;
-      play((el.closest("[data-sound]")?.getAttribute("data-sound") as SoundName | undefined) ?? "click");
+      const tagged = el.closest("[data-sound]");
+      play((tagged?.getAttribute("data-sound") as SoundName | undefined) ?? "click", 1, false, Number(tagged?.getAttribute("data-step") ?? 0));
+    };
+    // Only the big doors and tickets speak on hover, once as the pointer arrives.
+    let over: Element | null = null;
+    const onOver = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const el = (e.target as Element | null)?.closest?.("[data-hover-sound]") ?? null;
+      if (el && el !== over) play("door", 1, false, Number(el.getAttribute("data-step") ?? 0));
+      over = el;
     };
     document.addEventListener("click", onClick, true);
+    document.addEventListener("pointerover", onOver, { passive: true });
     return () => {
       document.removeEventListener("click", onClick, true);
+      document.removeEventListener("pointerover", onOver);
     };
   }, []);
 

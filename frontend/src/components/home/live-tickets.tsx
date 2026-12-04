@@ -37,6 +37,8 @@ export function LiveTickets({ events }: { events: InteractEvent[] }) {
             <li key={e.id} className={i === 1 ? "lg:mt-10" : i === 2 ? "lg:mt-4" : ""}>
               <Link
                 href={`/events/${e.slug}`}
+                data-hover-sound
+                data-step={i + 2}
                 className="group relative flex h-full overflow-hidden rounded-lg text-[#fff8ea] shadow-[6px_8px_0_rgba(61,6,16,0.35)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:-rotate-1 hover:shadow-[10px_14px_0_rgba(61,6,16,0.35)]"
                 style={{ background: tones[i % tones.length] }}
               >

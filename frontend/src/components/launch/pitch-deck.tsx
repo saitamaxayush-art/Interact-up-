@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { play } from "@/lib/sound";
 
 const slides = [
   { n: "Problem", t: "Who hurts, and how much?", d: "One sentence about a real person with a real problem. If you can't name them, you're not ready to pitch.", c: "#ffc531" },
@@ -19,7 +20,10 @@ const slides = [
 export function PitchDeck() {
   const [order, setOrder] = useState(slides.map((_, i) => i));
   const reduce = useReducedMotion();
-  const next = () => setOrder((o) => [...o.slice(1), o[0]]);
+  const next = () => {
+    play("flick");
+    setOrder((o) => [...o.slice(1), o[0]]);
+  };
   const top = order[0];
 
   return (
@@ -57,7 +61,7 @@ export function PitchDeck() {
           })}
       </div>
       <div className="mt-6 flex items-center justify-center gap-4">
-        <button type="button" className="btn" onClick={next}>
+        <button type="button" data-sound="flick" className="btn" onClick={next}>
           Next slide <ArrowRight aria-hidden className="size-4" />
         </button>
         <span className="text-sm font-semibold" aria-live="polite">

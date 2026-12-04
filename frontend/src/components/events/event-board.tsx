@@ -28,6 +28,8 @@ export function EventBoard({ events }: { events: InteractEvent[] }) {
             const active = filter === f.id;
             return (
               <button
+                data-sound="note"
+                data-step={filters.indexOf(f)}
                 key={f.id}
                 type="button"
                 aria-pressed={active}

@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { play } from "@/lib/sound";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { RubberStamp } from "@/components/art/props";
 
@@ -33,6 +34,7 @@ export function LinkedInPost() {
     try {
       await navigator.clipboard.writeText(post);
       setCopied(true);
+      play("stamp");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);

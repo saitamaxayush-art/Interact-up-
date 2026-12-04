@@ -154,7 +154,7 @@ export default function CollegesPage() {
                   key={f.q}
                   className={`qcard group ruled relative rounded-md border-2 border-paper-ink text-paper-ink shadow-[6px_7px_0_rgba(10,33,72,0.3)] transition-[rotate,translate,box-shadow] duration-300 open:translate-x-1 open:-translate-y-1 open:rotate-0 open:shadow-[10px_12px_0_rgba(10,33,72,0.3)] ${i % 2 ? "rotate-[0.8deg]" : "rotate-[-0.8deg]"}`}
                 >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 border-b-2 border-[#e3242b] p-5">
+                  <summary data-sound="open" className="flex cursor-pointer list-none items-center justify-between gap-4 border-b-2 border-[#e3242b] p-5">
                     <span className="display-soft text-2xl">{f.q}</span>
                     <svg aria-hidden viewBox="0 0 40 40" className="size-10 shrink-0 transition-transform duration-300 group-open:rotate-[135deg]">
                       <circle cx="20" cy="20" r="18" fill="#0a2148" />

@@ -17,6 +17,7 @@ export function ProgramList({ programs }: { programs: Program[] }) {
           <motion.li layout key={p.id} className="border-b-[3px] border-ink">
             <h3>
               <button
+                data-sound="open"
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={`prog-${p.id}`}

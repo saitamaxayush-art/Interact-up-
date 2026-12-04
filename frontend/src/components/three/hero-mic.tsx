@@ -68,7 +68,7 @@ export function HeroMic({ beam, accent, className }: { beam?: string; accent?: s
               ? "This browser can't share the mic. The Speak Booth has a timer-only mode."
               : on
                 ? "Say something. Your voice stays on this device."
-                : "Optional. Audio is analysed on your device and never uploaded."}
+                : "Optional. The spotlight reacts to how loud you are. Nothing is recorded or played back."}
         </p>
       </div>
     </div>

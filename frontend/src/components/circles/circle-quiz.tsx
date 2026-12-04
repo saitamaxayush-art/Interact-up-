@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { play } from "@/lib/sound";
 import { useMemo, useState } from "react";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import type { Circle } from "@/lib/types";
@@ -83,6 +84,7 @@ export function CircleQuiz({ circles }: { circles: Circle[] }) {
     const next = [...answers, i];
     setAnswers(next);
     if (next.length === questions.length) {
+      window.setTimeout(() => play("chime"), 350);
       try {
         localStorage.setItem("iu-quiz", JSON.stringify({ answers: next, at: new Date().toISOString() }));
       } catch {

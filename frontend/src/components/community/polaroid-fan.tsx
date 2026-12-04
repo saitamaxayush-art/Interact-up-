@@ -51,7 +51,7 @@ export function PolaroidFan() {
         })}
       </div>
       <div className="mt-4 text-center">
-        <button type="button" className="btn" onClick={() => setFanned((f) => !f)} aria-pressed={fanned}>
+        <button type="button" data-sound="deal" className="btn" onClick={() => setFanned((f) => !f)} aria-pressed={fanned}>
           {fanned ? "Stack them back" : "Spread the photos"}
         </button>
         <p className="mt-3 text-sm opacity-80">Illustrations for now. Real event photos will replace them.</p>

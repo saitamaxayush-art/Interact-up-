@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { Check, X } from "lucide-react";
+import { play } from "@/lib/sound";
 
 /** A rubber stamp that thumps down onto the page. */
 export function StampMark({ ok }: { ok: boolean }) {
@@ -13,6 +14,10 @@ export function StampMark({ ok }: { ok: boolean }) {
       initial={reduce ? false : { scale: 3, rotate: -30, opacity: 0 }}
       animate={{ scale: 1, rotate: -10, opacity: 1 }}
       transition={{ type: "spring", stiffness: 420, damping: 18, delay: 1 }}
+      onAnimationStart={() => {
+        window.setTimeout(() => play(ok ? "stamp" : "drop"), 1050);
+        if (ok) window.setTimeout(() => play("chime"), 1300);
+      }}
       className="grid size-28 place-items-center rounded-full border-[6px] sm:size-32"
       style={{ borderColor: color, color }}
     >

@@ -62,6 +62,8 @@ export function Doors() {
               <li key={d.href}>
                 <Link
                   href={d.href}
+                  data-hover-sound
+                  data-step={doors.indexOf(d)}
                   className="group relative flex h-[460px] flex-col overflow-hidden rounded-t-[999px] border-[3px] border-ink p-6 pt-24 transition-transform duration-300 hover:-translate-y-2"
                   style={{ background: sw.field, color: sw.ink }}
                 >

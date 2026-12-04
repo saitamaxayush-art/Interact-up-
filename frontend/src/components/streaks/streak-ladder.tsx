@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
+import { play } from "@/lib/sound";
 
 const rungs = [
   { day: 3, title: "Warmed up", note: "Three days of practice. The hardest part, starting, is done." },
@@ -18,6 +19,10 @@ function Rung({ r, i, progress, still }: { r: (typeof rungs)[number]; i: number;
   const bg = useTransform(lit, (v) => `color-mix(in srgb, var(--ink) ${Math.round(v * 100)}%, transparent)`);
   const color = useTransform(lit, (v) => (v > 0.5 ? "var(--field)" : "var(--ink)"));
   const x = useTransform(lit, [0, 1], [i % 2 ? 24 : -24, 0]);
+  // Climbing the ladder plays it like a xylophone: one note as each rung lights.
+  useMotionValueEvent(lit, "change", (v) => {
+    if (!still && v >= 0.5 && (lit.getPrevious() ?? 0) < 0.5) play("note", 0.8, false, i);
+  });
   return (
     <motion.li style={still ? undefined : { x }} className="relative grid grid-cols-[96px_1fr] items-center gap-5 sm:grid-cols-[140px_1fr]">
       <motion.div style={still ? { background: "var(--ink)", color: "var(--field)" } : { background: bg, color }} className="grid aspect-square place-items-center rounded-lg border-[3px] border-ink">

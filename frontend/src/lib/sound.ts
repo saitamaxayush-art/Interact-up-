@@ -3,7 +3,7 @@
 // Sounds answer something the visitor did, or mark a rare moment. Nothing fires per letter.
 // Sound is off until the visitor turns it on; the choice is remembered on this device.
 
-export type SoundName = "click" | "pop" | "drop" | "thud" | "note" | "whoosh" | "curtain" | "reveal" | "stretch" | "flick" | "chime" | "stamp" | "bell" | "launch";
+export type SoundName = "click" | "pop" | "drop" | "thud" | "note" | "whoosh" | "curtain" | "reveal" | "stretch" | "flick" | "chime" | "stamp" | "bell" | "launch" | "open" | "door" | "deal" | "count" | "toggle";
 
 const KEY = "iu-sound";
 const EVENT = "iu:sound";
@@ -11,8 +11,14 @@ const EVENT = "iu:sound";
 type Rig = { ctx: AudioContext; dry: GainNode; wet: GainNode; noise: AudioBuffer };
 
 let rig: Rig | null = null;
+let micOpen = false;
+
+/** While a microphone is listening every effect stays quiet, so the site never hears itself. */
+export function setMicOpen(open: boolean) {
+  micOpen = open;
+}
 const lastPlayed: Partial<Record<SoundName, number>> = {};
-const gaps: Partial<Record<SoundName, number>> = { click: 60, pop: 90, thud: 160, note: 140, flick: 90, curtain: 400, reveal: 400, whoosh: 300, stretch: 500 };
+const gaps: Partial<Record<SoundName, number>> = { click: 60, pop: 90, thud: 160, note: 140, flick: 90, door: 650, open: 120, curtain: 400, reveal: 400, whoosh: 300, stretch: 500 };
 
 // C major pentatonic, so any two notes that overlap still agree.
 const scale = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
@@ -138,7 +144,7 @@ function marimba(r: Rig, freq: number, vol: number, delay = 0, dur = 0.55) {
 
 /** Play one effect. `strength` (0..1) scales loudness; `step` picks a note for "note". */
 export function play(name: SoundName, strength = 1, force = false, step = 0) {
-  if (typeof window === "undefined" || (!force && !soundEnabled())) return;
+  if (typeof window === "undefined" || (!force && (micOpen || !soundEnabled()))) return;
   const now = performance.now();
   if (now - (lastPlayed[name] ?? 0) < (gaps[name] ?? 40)) return;
   lastPlayed[name] = now;
@@ -194,6 +200,28 @@ export function play(name: SoundName, strength = 1, force = false, step = 0) {
     case "launch":
       air(r, { from: 110, to: 1100, dur: 1.2, vol: 0.18 * v, type: "lowpass", peak: 0.55 });
       tone(r, 70, { to: 300, dur: 1.1, vol: 0.06 * v, type: "triangle", attack: 0.3 });
+      break;
+    case "open": // paper unfolding, answered by a rising pair
+      air(r, { from: 700, to: 2600, dur: 0.18, vol: 0.05 * v, q: 0.9, peak: 0.4 });
+      marimba(r, 440, 0.07 * v, 0.02, 0.35);
+      marimba(r, 659.25, 0.07 * v, 0.1, 0.45);
+      break;
+    case "door": // curtains brushing apart
+      air(r, { from: 380, to: 1200, dur: 0.42, vol: 0.05 * v, q: 0.7, peak: 0.5, space: 0.6 });
+      marimba(r, scale[((step % scale.length) + scale.length) % scale.length], 0.045 * v, 0.1, 0.5);
+      break;
+    case "deal": // a hand of photos fanned out
+      for (let i = 0; i < 6; i++) {
+        air(r, { from: 1100 + i * 160, to: 3200, dur: 0.09, vol: 0.06 * v, q: 1.2, delay: i * 0.045, peak: 0.25, space: 0.2 });
+      }
+      marimba(r, 783.99, 0.06 * v, 0.3, 0.4);
+      break;
+    case "count":
+      marimba(r, step === 0 ? 783.99 : 523.25, 0.12 * v, 0, 0.35);
+      break;
+    case "toggle": // two-note switch
+      marimba(r, 523.25, 0.07 * v, 0, 0.25);
+      marimba(r, 698.46, 0.07 * v, 0.07, 0.3);
       break;
     case "chime":
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => marimba(r, f, 0.11 * v, i * 0.085, 0.7));

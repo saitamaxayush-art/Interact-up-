@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { setMicOpen } from "@/lib/sound";
 
 export type MicState = "idle" | "starting" | "on" | "denied" | "unsupported";
 
@@ -26,6 +27,7 @@ export function useMicLevel(onFrame?: (rms: number, t: number) => void) {
     ctxRef.current?.close().catch(() => {});
     ctxRef.current = null;
     level.current = 0;
+    setMicOpen(false);
     setState((s) => (s === "on" || s === "starting" ? "idle" : s));
   }, []);
 
@@ -58,6 +60,7 @@ export function useMicLevel(onFrame?: (rms: number, t: number) => void) {
         rafRef.current = requestAnimationFrame(loop);
       };
       rafRef.current = requestAnimationFrame(loop);
+      setMicOpen(true);
       setState("on");
       return true;
     } catch {
