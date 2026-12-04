@@ -6,7 +6,8 @@ import { useEffect, useRef, type CSSProperties } from "react";
 // Deterministic jitter so server and client render the same tilt per letter.
 export function jitter(i: number, seed = 1) {
   const x = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
-  return x - Math.floor(x);
+  // Rounded: Math.sin differs in the last digits between server and browser.
+  return Math.round((x - Math.floor(x)) * 1e4) / 1e4;
 }
 
 type Props = {

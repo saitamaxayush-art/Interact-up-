@@ -11,6 +11,9 @@ import { registerForEvent } from "@/lib/actions";
 import { getEvent, getEvents } from "@/lib/data";
 import { cap, fullDate, time } from "@/lib/format";
 
+// The page depends on the address, so navigation waits for it instead of showing an empty shell.
+export const instant = false;
+
 export async function generateStaticParams() {
   const events = await getEvents();
   return events.map((e) => ({ slug: e.slug }));

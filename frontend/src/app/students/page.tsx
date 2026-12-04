@@ -97,7 +97,7 @@ export default async function StudentsPage() {
       <section className="px-4 pb-28 sm:px-8" aria-labelledby="coaching-title">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">
           <div>
-            <h2 id="coaching-title" className="display text-[13vw] sm:text-7xl">
+            <h2 id="coaching-title" className="scroll-mt-32 display text-[13vw] sm:text-7xl">
               Want a coach in your corner?
             </h2>
             <p className="measure mt-5 text-lg">

@@ -281,6 +281,16 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
 
   useEffect(() => () => stopRecognition(), [stopRecognition]);
 
+  // Leaving the page mid-round switches the mic off, so the round is abandoned rather than left running.
+  useEffect(
+    () => () => {
+      if (phaseRef.current !== "countdown" && phaseRef.current !== "live") return;
+      phaseRef.current = "setup";
+      setPhase("setup");
+    },
+    [],
+  );
+
   const begin = async () => {
     setNotice(null);
     setLiveText("");

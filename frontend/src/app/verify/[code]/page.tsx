@@ -8,6 +8,9 @@ import { CueCard, UmmBubble } from "@/components/art/stickers";
 import { StampMark } from "@/components/streaks/stamp-mark";
 import { verifyCertificate } from "@/lib/data";
 
+// The page depends on the address, so navigation waits for it instead of showing an empty shell.
+export const instant = false;
+
 export async function generateStaticParams() {
   return [{ code: "IU-DEMO-0001" }];
 }

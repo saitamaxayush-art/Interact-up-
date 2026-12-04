@@ -59,7 +59,9 @@ function Planes({ live, still }: SceneProps) {
       onPointerDown={(e) => {
         if (still) return;
         play("flick");
-        setThrown((t) => [...t.slice(-5), { id: (t.at(-1)?.id ?? 0) + 1, y: spot(e).y }]);
+        // Read the position now: the event is gone by the time React runs the updater.
+        const { y } = spot(e);
+        setThrown((t) => [...t.slice(-5), { id: (t.at(-1)?.id ?? 0) + 1, y }]);
       }}
     >
       {[0, 1, 2, 3, 4].map((i) =>
@@ -320,15 +322,16 @@ function Confetti({ live, still }: SceneProps) {
       className="absolute inset-0 cursor-pointer"
       onPointerDown={(e) => {
         play("pop");
-        setBurst((b) => ({ id: b.id + 1, ...spot(e) }));
+        const at = spot(e);
+        setBurst((b) => ({ id: b.id + 1, ...at }));
       }}
     >
       <svg viewBox="0 0 1000 90" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-16 w-full">
         <path d="M0 6 Q 250 70 500 10 T 1000 8" fill="none" stroke="var(--on-deep)" strokeWidth="3" />
         {Array.from({ length: 20 }, (_, i) => {
           const x = 25 + i * 50;
-          const y = 8 + Math.abs(Math.sin((x / 500) * Math.PI)) * 30;
-          return <path key={i} d={`M${x - 16} ${y} h32 l-16 40 z`} fill={["var(--accent)", "var(--pop)", "var(--on-deep)"][i % 3]} className={live && !still ? "wobble" : ""} style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${i * 0.12}s` }} />;
+          const y = r2(8 + Math.abs(Math.sin((x / 500) * Math.PI)) * 30);
+          return <path key={i} d={`M${x - 16} ${y} h32 l-16 40 z`} fill={["var(--accent)", "var(--pop)", "var(--on-deep)"][i % 3]} className={live && !still ? "wobble" : ""} style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${r2(i * 0.12)}s` }} />;
         })}
       </svg>
       {(live || still) &&
