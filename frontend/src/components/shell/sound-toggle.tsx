@@ -9,7 +9,7 @@ import { play, setSoundEnabled, soundEnabled, subscribeSound, type SoundName } f
  * Any element can pick its own effect with data-sound="name".
  */
 export function SoundToggle() {
-  const on = useSyncExternalStore(subscribeSound, soundEnabled, () => false);
+  const on = useSyncExternalStore(subscribeSound, soundEnabled, () => true);
   useEffect(() => {
     // Internal links are voiced by the page transition, so they are not clicked here too.
     const pressable = "a[target='_blank'], button, summary, [role='option'], input[type='radio'], input[type='checkbox'], [data-sound]";

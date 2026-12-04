@@ -1,7 +1,8 @@
 // Every effect is synthesised with the Web Audio API, so there are no audio files to download.
 // The palette is warm and wooden (marimba notes, soft pops, paper air) through a small room reverb.
 // Sounds answer something the visitor did, or mark a rare moment. Nothing fires per letter.
-// Sound is off until the visitor turns it on; the choice is remembered on this device.
+// Sound is on unless the visitor turns it off, and the choice is remembered on this device.
+// Browsers still keep every page silent until the visitor has clicked, tapped or pressed a key.
 
 export type SoundName = "click" | "pop" | "drop" | "thud" | "note" | "whoosh" | "curtain" | "reveal" | "stretch" | "flick" | "chime" | "stamp" | "bell" | "launch" | "open" | "door" | "deal" | "count" | "toggle";
 
@@ -16,6 +17,11 @@ let micOpen = false;
 /** While a microphone is listening every effect stays quiet, so the site never hears itself. */
 export function setMicOpen(open: boolean) {
   micOpen = open;
+  window.dispatchEvent(new Event(EVENT));
+}
+
+export function micIsOpen() {
+  return micOpen;
 }
 const lastPlayed: Partial<Record<SoundName, number>> = {};
 const gaps: Partial<Record<SoundName, number>> = { click: 60, pop: 90, thud: 160, note: 140, flick: 90, door: 650, open: 120, curtain: 400, reveal: 400, whoosh: 300, stretch: 500 };
@@ -25,7 +31,7 @@ const scale = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
 export function soundEnabled() {
   try {
-    return localStorage.getItem(KEY) === "on";
+    return localStorage.getItem(KEY) !== "off";
   } catch {
     return false;
   }
@@ -148,6 +154,8 @@ export function play(name: SoundName, strength = 1, force = false, step = 0) {
   const now = performance.now();
   if (now - (lastPlayed[name] ?? 0) < (gaps[name] ?? 40)) return;
   lastPlayed[name] = now;
+  // Before the first gesture a sound would only queue up and burst out later, so skip it.
+  if (!force && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   const r = audio();
   if (!r) return;
   const v = Math.max(0.1, Math.min(1, strength));
@@ -227,4 +235,52 @@ export function play(name: SoundName, strength = 1, force = false, step = 0) {
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => marimba(r, f, 0.11 * v, i * 0.085, 0.7));
       break;
   }
+}
+
+/** The shared audio context, for players that schedule their own notes. */
+export function audioRig() {
+  return audio();
+}
+
+export const midiToHz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
+
+/**
+ * A soft synthesised piano string: a hammer tick, a fundamental with two quieter overtones that
+ * die faster, and a long tail into the room. `bus` lets a player fade its own notes out together.
+ */
+export function pianoNote(midi: number, { at, vol = 0.1, length = 2.4, bus }: { at?: number; vol?: number; length?: number; bus?: GainNode } = {}) {
+  const r = audio();
+  if (!r) return;
+  const t = at ?? r.ctx.currentTime;
+  const hz = midiToHz(midi);
+  const body = r.ctx.createGain();
+  const tone_ = r.ctx.createBiquadFilter();
+  tone_.type = "lowpass";
+  tone_.frequency.setValueAtTime(Math.min(6500, hz * 7), t);
+  tone_.frequency.exponentialRampToValueAtTime(Math.max(300, hz * 2), t + length * 0.6);
+  tone_.connect(body);
+  if (bus) body.connect(bus);
+  else {
+    body.connect(r.dry);
+    const send = r.ctx.createGain();
+    send.gain.value = 0.55;
+    body.connect(send).connect(r.wet);
+  }
+  [
+    [1, 1, 1],
+    [2.002, 0.36, 0.55],
+    [3.006, 0.13, 0.32],
+  ].forEach(([ratio, level, life]) => {
+    const o = r.ctx.createOscillator();
+    const g = r.ctx.createGain();
+    o.type = ratio === 1 ? "triangle" : "sine";
+    o.frequency.value = hz * ratio;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol * level, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(vol * level * 0.35, t + 0.18);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + length * life);
+    o.connect(g).connect(tone_);
+    o.start(t);
+    o.stop(t + length * life + 0.05);
+  });
 }

@@ -9,6 +9,7 @@ import { play } from "@/lib/sound";
 import { jitter } from "@/components/motion/kinetic-title";
 import { MicSticker, NameBadge, StarBadge, TicketStub, UmmBubble } from "@/components/art/stickers";
 import { FooterPile } from "./footer-pile";
+import { PianoStage } from "./piano-stage";
 
 type SceneProps = { live: boolean; still: boolean };
 
@@ -224,47 +225,6 @@ function Bubbles({ live, still }: SceneProps) {
         );
       })}
     </>
-  );
-}
-
-/* Speak Booth: a wall of level meters that swells under the pointer, below two sweeping lamps. */
-function Meters({ live, still }: SceneProps) {
-  const bars = useRef<HTMLDivElement>(null);
-  const px = useRef(-1);
-  useEffect(() => {
-    const el = bars.current;
-    if (!el || !live || still) return;
-    let raf = 0;
-    const kids = Array.from(el.children) as HTMLElement[];
-    const loop = (t: number) => {
-      kids.forEach((k, i) => {
-        const at = (i + 0.5) / kids.length;
-        const wave = 0.22 + 0.14 * Math.sin(t / 260 + i * 0.55) + 0.1 * Math.sin(t / 130 + i * 1.7);
-        const near = px.current < 0 ? 0 : Math.max(0, 1 - Math.abs(at - px.current) * 7);
-        k.style.transform = `scaleY(${Math.min(1, wave + near * 0.65)})`;
-      });
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [live, still]);
-  return (
-    <div className="absolute inset-0" onPointerMove={(e) => (px.current = spot(e).x / 100)} onPointerLeave={() => (px.current = -1)} onPointerDown={() => play("pop")}>
-      {[0, 1].map((i) => (
-        <motion.div
-          key={i}
-          className="absolute -top-8 h-[120%] w-[34%] origin-top opacity-25"
-          style={{ left: i ? "58%" : "8%", background: CREAM, clipPath: "polygon(46% 0, 54% 0, 100% 100%, 0 100%)" }}
-          animate={live && !still ? { rotate: i ? [18, -18, 18] : [-18, 18, -18] } : undefined}
-          transition={{ duration: 6 + i, repeat: Infinity, ease: "easeInOut" }}
-        />
-      ))}
-      <div ref={bars} className="absolute inset-x-3 bottom-0 flex h-[75%] items-end gap-1 sm:gap-1.5">
-        {Array.from({ length: 48 }, (_, i) => (
-          <span key={i} className="h-full flex-1 origin-bottom rounded-t-sm" style={{ background: i % 5 === 0 ? "var(--pop)" : "var(--on-deep)", transform: `scaleY(${r2(0.15 + jitter(i, 2) * 0.35)})` }} />
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -527,7 +487,6 @@ const scenes: Partial<Record<PaletteName, { hint?: string; wordmark?: boolean; s
   colleges: { hint: "Click to stamp it.", scene: (p) => <Stamps {...p} /> },
   partners: { scene: (p) => <Conveyor {...p} />, wordmark: false },
   community: { hint: "Pop a bubble.", scene: (p) => <Bubbles {...p} /> },
-  speak: { hint: "Run your cursor along the levels.", wordmark: false, scene: (p) => <Meters {...p} /> },
   circles: { hint: "Click to spin it back.", scene: (p) => <Orbits {...p} /> },
   events: { hint: "Click for confetti.", scene: (p) => <Confetti {...p} /> },
   streaks: { hint: "Click to rebuild the streak.", wordmark: false, scene: (p) => <Blocks {...p} /> },
@@ -537,6 +496,7 @@ const scenes: Partial<Record<PaletteName, { hint?: string; wordmark?: boolean; s
 };
 
 export function FooterScene({ palette }: { palette: PaletteName }) {
+  if (palette === "speak") return <PianoStage />;
   const s = scenes[palette];
   if (!s) return <FooterPile />;
   return (
