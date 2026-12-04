@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useActionState, useId, type ReactNode } from "react";
+import { useActionState, useEffect, useId, type ReactNode } from "react";
+import { play } from "@/lib/sound";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/types";
 import { StarBadge } from "@/components/art/stickers";
@@ -94,6 +95,9 @@ export function ActionForm({
   const id = useId();
   const fieldsErr = state && !state.ok ? state.fields ?? {} : {};
   const values = state && !state.ok ? state.values ?? {} : {};
+  useEffect(() => {
+    if (state) play(state.ok ? "chime" : "drop");
+  }, [state]);
   // Remount fields after each failed attempt so defaultValue refills what React's form reset cleared.
   const attempt = state && !state.ok ? JSON.stringify(values) + state.error : "fresh";
 

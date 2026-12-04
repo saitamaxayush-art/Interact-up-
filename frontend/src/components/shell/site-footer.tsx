@@ -2,17 +2,35 @@ import Link from "next/link";
 import { nav } from "@/lib/site";
 import { WHATSAPP_URL } from "@/lib/data";
 import { Marquee } from "@/components/motion/marquee";
-import { FooterPile } from "./footer-pile";
+import { FooterScene } from "./footer-stages";
+import type { PaletteName } from "@/lib/types";
 import { StarBadge } from "@/components/art/stickers";
 import { ArchEdge } from "@/components/motion/primitives";
 
-export function SiteFooter() {
+const shout: Record<PaletteName, [string, string]> = {
+  home: ["Speak", "up."],
+  students: ["Start", "shy."],
+  colleges: ["Bring", "us in."],
+  partners: ["Build", "with us."],
+  community: ["Come", "sit."],
+  speak: ["Say", "it."],
+  circles: ["Find", "yours."],
+  events: ["Be", "there."],
+  streaks: ["Once", "more."],
+  launch: ["Ship", "it."],
+  impact: ["Read", "all."],
+  paper: ["Speak", "up."],
+};
+
+export function SiteFooter({ palette }: { palette: PaletteName }) {
+  const [first, second] = shout[palette];
+  const flip = ["colleges", "community", "circles", "streaks", "impact"].includes(palette);
   return (
     <>
       {/* The footer rises out of the page on an arch that flattens as you reach it. */}
       <ArchEdge className="-mb-px h-[9vw] max-h-28" />
       <footer className="relative overflow-hidden bg-deep text-on-deep">
-        <Marquee className="border-y-2 border-on-deep/30 py-3" speed={40} label="InteractUp motto">
+        <Marquee className="border-y-2 border-on-deep/30 py-3" speed={40} reverse={flip} label="InteractUp motto">
           {Array.from({ length: 3 }).map((_, i) => (
             <span key={i} className="display flex items-center gap-6 pr-6 text-3xl sm:text-5xl">
               You don&apos;t have to be great to start
@@ -26,9 +44,9 @@ export function SiteFooter() {
         <div className="mx-auto grid max-w-7xl gap-12 px-4 pt-16 sm:px-8 lg:grid-cols-[1.3fr_1fr_1fr]">
           <div>
             <p className="display text-[18vw] leading-[0.8] sm:text-[9rem] lg:text-[8rem]">
-              Speak
+              {first}
               <br />
-              up.
+              {second}
             </p>
             <p className="measure mt-6 text-lg opacity-90">
               InteractUp is a free, student-led community in India for public speaking, leadership and real friendships.
@@ -73,7 +91,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <FooterPile />
+        <FooterScene palette={palette} />
 
         <div className="relative z-10 border-t-2 border-on-deep/30">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-8">

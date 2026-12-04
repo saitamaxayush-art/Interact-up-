@@ -1,12 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { nav, paletteSwatch } from "@/lib/site";
 import { useScrollLock } from "@/components/motion/smooth-scroll";
+import { play } from "@/lib/sound";
 
 const groups = [
   { id: "doors", title: "Pick your door" },
@@ -25,6 +26,10 @@ export function BackstagePass() {
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   useScrollLock(open);
+  // How far the pass is being pulled. Only the cord grows, so it never comes away from the top edge.
+  const pull = useMotionValue(0);
+  const cord = useTransform(pull, (v) => 44 + v);
+  const pulled = useRef(false);
 
   // Close when the route changes.
   const [lastPath, setLastPath] = useState(pathname);
@@ -66,30 +71,44 @@ export function BackstagePass() {
         type="button"
         aria-expanded={open}
         aria-controls="site-menu"
-        onClick={() => setOpen((v) => !v)}
-        drag={reduce ? false : "y"}
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={{ top: 0, bottom: 0.6 }}
-        onDragEnd={(_, info) => {
-          if (info.offset.y > 50) setOpen(true);
+        data-sound="pop"
+        onPointerDown={() => (pulled.current = false)}
+        onClick={() => {
+          if (!pulled.current) setOpen((v) => !v);
         }}
-        className="group relative flex w-[88px] origin-top flex-col items-center sm:w-[104px]"
+        onPan={(_, info) => {
+          if (reduce) return;
+          if (Math.abs(info.offset.y) > 6) pulled.current = true;
+          pull.set(Math.max(0, Math.min(120, info.offset.y * 0.75)));
+        }}
+        onPanEnd={() => {
+          if (pull.get() > 30) {
+            play("stretch");
+            setOpen(true);
+          }
+          animate(pull, 0, { type: "spring", stiffness: 420, damping: 13 });
+        }}
+        className="group relative flex w-[88px] origin-top cursor-grab flex-col items-center active:cursor-grabbing sm:w-[104px]"
         style={{ touchAction: "none" }}
-        animate={reduce ? undefined : { rotate: [-2.5, 2.5, -2.5] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        animate={reduce ? undefined : { rotate: [-2, 2, -2] }}
+        transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
       >
         <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-        {/* lanyard */}
-        <span aria-hidden className="h-6 w-4 bg-accent sm:h-8" style={{ backgroundImage: "repeating-linear-gradient(45deg, transparent 0 4px, rgba(0,0,0,0.18) 4px 6px)" }} />
-        <span aria-hidden className="-mt-1 h-3 w-7 rounded-sm border-2 border-[#1b1714] bg-[#d9d4c7]" />
+        {/* lanyard: a printed strap with a dark edge and a cream halo, readable on every page colour */}
+        <motion.span aria-hidden className="lanyard relative block w-[22px] overflow-hidden" style={{ height: cord }} />
+        {/* metal clip */}
+        <span aria-hidden className="relative -mt-px flex flex-col items-center">
+          <span className="h-2.5 w-8 rounded-sm border-2 border-[#1b1714] bg-[#d9d4c7] shadow-[0_0_0_2px_#fffdf6]" />
+          <span className="h-2 w-3 border-x-2 border-[#1b1714] bg-[#b9b3a4]" />
+        </span>
         {/* the pass */}
         <span
           aria-hidden
-          className="relative -mt-0.5 flex w-full flex-col items-center rounded-md border-2 border-[#1b1714] bg-[#fffdf6] px-2 pt-2.5 pb-2 text-[#1b1714] shadow-[3px_4px_0_rgba(0,0,0,0.25)] transition-transform group-hover:translate-y-1"
+          className="relative -mt-px flex w-full flex-col items-center rounded-md border-2 border-[#1b1714] bg-[#fffdf6] px-2 pt-2.5 pb-2 text-[#1b1714] shadow-[3px_4px_0_rgba(0,0,0,0.3)]"
         >
           <span className="mb-1.5 h-1.5 w-8 rounded-sm bg-[#1b1714]/80" />
           <span className="display text-[0.95rem] leading-none sm:text-lg">{open ? "Close" : "Backstage"}</span>
-          <span className="display text-[0.95rem] leading-none text-accent sm:text-lg">{open ? "pass" : "pass"}</span>
+          <span className="display text-[0.95rem] leading-none text-[#c41a22] sm:text-lg">pass</span>
           <span className="hand mt-1 text-[0.8rem] leading-none opacity-75">{open ? "tap to close" : "pull me"}</span>
         </span>
       </motion.button>

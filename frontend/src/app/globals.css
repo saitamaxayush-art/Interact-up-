@@ -417,6 +417,105 @@ html.lenis body {
   display: none;
 }
 
+/* Camera run: letters spring out of masks, tape slaps on, arrows draw. */
+.run-clip {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.12em 0.035em;
+  margin: -0.12em -0.035em;
+}
+.run-char {
+  display: inline-block;
+  transform: translateY(130%) rotate(22deg);
+  transition: transform 0.8s cubic-bezier(0.22, 1.55, 0.36, 1);
+  transition-delay: inherit;
+}
+.run-in .run-char {
+  transform: translateY(var(--dy)) rotate(var(--tilt));
+}
+.run-slot {
+  opacity: 0;
+  transform: scale(0.35) rotate(-40deg);
+  transition:
+    transform 0.75s cubic-bezier(0.22, 1.5, 0.36, 1),
+    opacity 0.2s;
+}
+.run-slot.run-in {
+  opacity: 1;
+  transform: rotate(var(--tilt));
+}
+.run-tape {
+  left: 50%;
+  transform: translateX(-50%) rotate(-14deg) scale(1.8);
+  opacity: 0;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1.4, 0.36, 1) 0.4s,
+    opacity 0.1s 0.4s;
+}
+.run-in .run-tape {
+  opacity: 1;
+  transform: translateX(-50%) rotate(-3deg);
+}
+.run-note {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: 0.5s ease 0.25s;
+}
+.run-note.run-in {
+  opacity: 1;
+  transform: none;
+}
+.run-ink {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s ease 0.45s;
+}
+.run-in .run-ink {
+  stroke-dashoffset: 0;
+}
+.run-static .run-char,
+.run-static .run-slot {
+  opacity: 1;
+  transform: none;
+}
+
+.spin-fast {
+  animation: spin-slow 2s linear infinite;
+}
+@keyframes flicker {
+  50% {
+    transform: scaleY(0.6);
+  }
+}
+.flame {
+  transform-origin: 50px 140px;
+  animation: flicker 0.16s linear infinite;
+}
+
+/* Backstage pass cord */
+.lanyard {
+  border-inline: 3px solid #1b1714;
+  box-shadow: 0 0 0 2px #fffdf6;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='34'><rect width='16' height='34' fill='%23c41a22'/><path d='M2 12 L8 5 L14 12' fill='none' stroke='%23fffdf6' stroke-width='3'/><circle cx='8' cy='24' r='3' fill='%23ffc531'/></svg>")
+    center bottom / 100% 34px repeat-y;
+}
+
+/* Sound switch equaliser */
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq 0.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

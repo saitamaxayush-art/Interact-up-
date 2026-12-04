@@ -1,0 +1,202 @@
+// Every effect is synthesised with the Web Audio API, so there are no audio files to download.
+// The palette is warm and wooden (marimba notes, soft pops, paper air) through a small room reverb.
+// Sounds answer something the visitor did, or mark a rare moment. Nothing fires per letter.
+// Sound is off until the visitor turns it on; the choice is remembered on this device.
+
+export type SoundName = "click" | "pop" | "drop" | "thud" | "note" | "whoosh" | "curtain" | "reveal" | "stretch" | "flick" | "chime" | "stamp" | "bell" | "launch";
+
+const KEY = "iu-sound";
+const EVENT = "iu:sound";
+
+type Rig = { ctx: AudioContext; dry: GainNode; wet: GainNode; noise: AudioBuffer };
+
+let rig: Rig | null = null;
+const lastPlayed: Partial<Record<SoundName, number>> = {};
+const gaps: Partial<Record<SoundName, number>> = { click: 60, pop: 90, thud: 160, note: 140, flick: 90, curtain: 400, reveal: 400, whoosh: 300, stretch: 500 };
+
+// C major pentatonic, so any two notes that overlap still agree.
+const scale = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+
+export function soundEnabled() {
+  try {
+    return localStorage.getItem(KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+export function setSoundEnabled(on: boolean) {
+  try {
+    localStorage.setItem(KEY, on ? "on" : "off");
+  } catch {
+    /* storage unavailable: the choice lasts until reload */
+  }
+  window.dispatchEvent(new Event(EVENT));
+  if (on) play("chime", 1, true);
+}
+
+export function subscribeSound(cb: () => void) {
+  window.addEventListener(EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+/** Deterministic noise, used for air, paper and the reverb tail. */
+function noiseBuffer(ctx: AudioContext, seconds: number, decay: number) {
+  const buf = ctx.createBuffer(2, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buf.getChannelData(ch);
+    let seed = 7 + ch * 31;
+    for (let i = 0; i < data.length; i++) {
+      seed = (seed * 16807) % 2147483647;
+      data[i] = ((seed / 2147483647) * 2 - 1) * (decay ? Math.pow(1 - i / data.length, decay) : 1);
+    }
+  }
+  return buf;
+}
+
+function audio(): Rig | null {
+  if (!rig) {
+    if (typeof AudioContext === "undefined") return null;
+    const ctx = new AudioContext();
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -18;
+    limiter.ratio.value = 6;
+    const master = ctx.createGain();
+    master.gain.value = 0.8;
+    const warm = ctx.createBiquadFilter();
+    warm.type = "lowpass";
+    warm.frequency.value = 7200;
+    limiter.connect(warm).connect(master).connect(ctx.destination);
+    const dry = ctx.createGain();
+    const wet = ctx.createGain();
+    const room = ctx.createConvolver();
+    room.buffer = noiseBuffer(ctx, 1.1, 3.2);
+    const level = ctx.createGain();
+    level.gain.value = 0.32;
+    dry.connect(limiter);
+    wet.connect(room).connect(level).connect(limiter);
+    rig = { ctx, dry, wet, noise: noiseBuffer(ctx, 2, 0) };
+  }
+  if (rig.ctx.state === "suspended") void rig.ctx.resume();
+  return rig;
+}
+
+type ToneOpts = { to?: number; dur: number; vol: number; type?: OscillatorType; delay?: number; attack?: number; space?: number };
+
+function tone(r: Rig, from: number, { to = from, dur, vol, type = "sine", delay = 0, attack = 0.006, space = 0.3 }: ToneOpts) {
+  const t = r.ctx.currentTime + delay;
+  const o = r.ctx.createOscillator();
+  const g = r.ctx.createGain();
+  const send = r.ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  send.gain.value = space;
+  o.connect(g);
+  g.connect(r.dry);
+  g.connect(send).connect(r.wet);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+
+type AirOpts = { from: number; to: number; dur: number; vol: number; q?: number; delay?: number; type?: BiquadFilterType; peak?: number; space?: number };
+
+function air(r: Rig, { from, to, dur, vol, q = 0.8, delay = 0, type = "bandpass", peak = 0.35, space = 0.4 }: AirOpts) {
+  const t = r.ctx.currentTime + delay;
+  const s = r.ctx.createBufferSource();
+  const f = r.ctx.createBiquadFilter();
+  const g = r.ctx.createGain();
+  const send = r.ctx.createGain();
+  s.buffer = r.noise;
+  f.type = type;
+  f.Q.value = q;
+  f.frequency.setValueAtTime(from, t);
+  f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + Math.max(0.004, dur * peak));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  send.gain.value = space;
+  s.connect(f).connect(g);
+  g.connect(r.dry);
+  g.connect(send).connect(r.wet);
+  s.start(t, 0.05, dur + 0.05);
+}
+
+/** A struck wooden bar: fundamental plus a short bright overtone. */
+function marimba(r: Rig, freq: number, vol: number, delay = 0, dur = 0.55) {
+  tone(r, freq, { dur, vol, delay, space: 0.6 });
+  tone(r, freq * 3.93, { dur: dur * 0.18, vol: vol * 0.22, delay, space: 0.3 });
+  air(r, { from: 2400, to: 1800, dur: 0.018, vol: vol * 0.35, delay, peak: 0.15 });
+}
+
+/** Play one effect. `strength` (0..1) scales loudness; `step` picks a note for "note". */
+export function play(name: SoundName, strength = 1, force = false, step = 0) {
+  if (typeof window === "undefined" || (!force && !soundEnabled())) return;
+  const now = performance.now();
+  if (now - (lastPlayed[name] ?? 0) < (gaps[name] ?? 40)) return;
+  lastPlayed[name] = now;
+  const r = audio();
+  if (!r) return;
+  const v = Math.max(0.1, Math.min(1, strength));
+  switch (name) {
+    case "click": // soft wooden tap
+      tone(r, 330, { to: 210, dur: 0.07, vol: 0.12 * v, space: 0.15 });
+      air(r, { from: 1700, to: 1100, dur: 0.025, vol: 0.06 * v, q: 1.6, peak: 0.1, space: 0.1 });
+      break;
+    case "pop": // round water-drop pop
+      tone(r, 300, { to: 640, dur: 0.11, vol: 0.14 * v });
+      break;
+    case "drop":
+      tone(r, 360, { to: 180, dur: 0.16, vol: 0.12 * v });
+      break;
+    case "thud":
+      tone(r, 120, { to: 52, dur: 0.16, vol: 0.2 * v, space: 0.2 });
+      air(r, { from: 320, to: 110, dur: 0.1, vol: 0.07 * v, type: "lowpass", peak: 0.1 });
+      break;
+    case "note":
+      marimba(r, scale[((step % scale.length) + scale.length) % scale.length], 0.13 * v);
+      break;
+    case "flick": // a card leaving the deck
+      air(r, { from: 900, to: 3600, dur: 0.14, vol: 0.09 * v, q: 1.1, peak: 0.3, space: 0.2 });
+      marimba(r, 659.25, 0.05 * v, 0.07, 0.3);
+      break;
+    case "whoosh":
+      air(r, { from: 220, to: 1500, dur: 0.5, vol: 0.11 * v, q: 0.7, peak: 0.55 });
+      break;
+    case "curtain": // heavy cloth falling, then it lands
+      air(r, { from: 1300, to: 180, dur: 0.55, vol: 0.14 * v, type: "lowpass", peak: 0.45 });
+      tone(r, 92, { to: 55, dur: 0.22, vol: 0.14 * v, delay: 0.42 });
+      break;
+    case "reveal": // cloth lifting onto the new page
+      air(r, { from: 240, to: 1900, dur: 0.55, vol: 0.09 * v, q: 0.6, peak: 0.5 });
+      marimba(r, 523.25, 0.08 * v, 0.14);
+      marimba(r, 783.99, 0.08 * v, 0.24);
+      break;
+    case "stretch": // elastic cord pulled and let go
+      tone(r, 140, { to: 330, dur: 0.14, vol: 0.09 * v, type: "triangle" });
+      tone(r, 330, { to: 190, dur: 0.24, vol: 0.08 * v, type: "triangle", delay: 0.12 });
+      break;
+    case "stamp":
+      tone(r, 110, { to: 48, dur: 0.2, vol: 0.24 * v, space: 0.35 });
+      air(r, { from: 1500, to: 400, dur: 0.07, vol: 0.11 * v, peak: 0.08 });
+      break;
+    case "bell":
+      tone(r, 1318.5, { dur: 0.9, vol: 0.07 * v, space: 0.8 });
+      tone(r, 2637, { dur: 0.35, vol: 0.02 * v, space: 0.8 });
+      break;
+    case "launch":
+      air(r, { from: 110, to: 1100, dur: 1.2, vol: 0.18 * v, type: "lowpass", peak: 0.55 });
+      tone(r, 70, { to: 300, dur: 1.1, vol: 0.06 * v, type: "triangle", attack: 0.3 });
+      break;
+    case "chime":
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => marimba(r, f, 0.11 * v, i * 0.085, 0.7));
+      break;
+  }
+}

@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Gochi_Hand, Instrument_Sans } from "next/font/goog
 import "./globals.css";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { RouteCurtain } from "@/components/shell/route-curtain";
+import { SoundToggle } from "@/components/shell/sound-toggle";
 import { CommandMenu } from "@/components/shell/command-menu";
 import { IntroLoader, introScript } from "@/components/shell/intro-loader";
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <RouteCurtain />
           <CommandMenu />
+          <SoundToggle />
         </SmoothScroll>
       </body>
     </html>

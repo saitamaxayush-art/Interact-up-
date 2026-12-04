@@ -115,7 +115,7 @@ export default function PrivacyPage() {
           title: "Cookies and local storage",
           body: (
             <p>
-              We use only what the site needs to work: a session cookie when you sign in, and local storage for guest scorecards, your quiz result and whether you&apos;ve seen the intro animation. We do not use advertising or tracking cookies.
+              We use only what the site needs to work: a session cookie when you sign in, and local storage for guest scorecards, your quiz result, your sound on or off choice and whether you&apos;ve seen the intro animation. We do not use advertising or tracking cookies.
             </p>
           ),
         },

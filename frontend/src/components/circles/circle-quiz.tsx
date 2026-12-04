@@ -193,6 +193,7 @@ export function CircleQuiz({ circles }: { circles: Circle[] }) {
                 <button
                   key={o.label}
                   type="button"
+                  data-sound="flick"
                   onClick={() => choose(i)}
                   className="rounded-md border-2 border-[#032c2a] bg-[#fffdf6] px-4 py-3 text-left text-lg font-semibold transition-transform hover:-translate-y-0.5 hover:bg-[#032c2a] hover:text-[#fffdf6]"
                 >

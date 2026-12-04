@@ -12,6 +12,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { play } from "@/lib/sound";
 
 /** A sticker you can pick up and throw. Idles with a slow bob. */
 export function Draggable({
@@ -36,6 +37,8 @@ export function Draggable({
       className={`touch-none select-none ${className ?? ""}`}
       style={{ rotate }}
       drag={!reduce}
+      onDragStart={() => play("pop")}
+      onDragEnd={() => play("drop")}
       dragSnapToOrigin={snapBack}
       dragMomentum
       dragElastic={0.4}

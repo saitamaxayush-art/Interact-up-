@@ -24,7 +24,7 @@ export function PageShell({
       <main id="main" tabIndex={-1} className="outline-none">
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter palette={palette} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { play } from "@/lib/sound";
 import { MicSticker, NameBadge, StarBadge, StreakBadge, TicketStub, UmmBubble } from "@/components/art/stickers";
 
 type Item = { key: string; w: number; h: number; shape: "circle" | "box"; node: ReactNode; mobile?: boolean };
@@ -56,7 +57,7 @@ export function FooterPile() {
     const start = async () => {
       started = true;
       const Matter = (await import("matter-js")).default;
-      const { Engine, Bodies, Composite, Runner, Mouse, MouseConstraint, Body } = Matter;
+      const { Engine, Bodies, Composite, Runner, Mouse, MouseConstraint, Body, Events } = Matter;
       const W = container.clientWidth;
       const H = container.clientHeight;
       const small = W < 640;
@@ -102,6 +103,13 @@ export function FooterPile() {
         Composite.add(engine.world, mc);
       }
 
+      // Stickers knock as they land, louder the harder they hit.
+      Events.on(engine, "collisionStart", (e) => {
+        for (const { bodyA, bodyB } of e.pairs) {
+          const speed = Math.hypot(bodyA.velocity.x - bodyB.velocity.x, bodyA.velocity.y - bodyB.velocity.y);
+          if (speed > 6) play("thud", speed / 18);
+        }
+      });
       const runner = Runner.create();
       Runner.run(runner, engine);
       let raf = 0;

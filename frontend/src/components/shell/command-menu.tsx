@@ -55,7 +55,9 @@ export function CommandMenu() {
   const go = (href: string) => {
     setOpen(false);
     setQ("");
-    router.push(href);
+    // The page transition takes the navigation if it is running; otherwise navigate directly.
+    const handled = !window.dispatchEvent(new CustomEvent("iu:go", { detail: href, cancelable: true }));
+    if (!handled) router.push(href);
   };
 
   return (

@@ -12,6 +12,7 @@ import { FILLER_RE, countFillers, saveAttempt, scoreAttempt, timerOnlyScore, typ
 import { CountUp } from "@/components/motion/primitives";
 import { saveSpeakAttempt } from "@/lib/actions";
 import { MicSticker } from "@/components/art/stickers";
+import { play } from "@/lib/sound";
 import { useLenis } from "@/components/motion/smooth-scroll";
 
 const MicScene = dynamic(() => import("@/components/three/mic-scene"), { ssr: false });
@@ -246,6 +247,7 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
     try { void saveSpeakAttempt({ promptId: p.id, promptText: p.text, score: scored.score, metrics }).catch(() => {}); } catch {}
     phaseRef.current = "result";
     setPhase("result");
+    play("chime");
   }, [stopMic, stopRecognition]);
 
   // 3, 2, 1 countdown (also samples room noise for the voice threshold)
@@ -325,6 +327,7 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
     try { void saveSpeakAttempt({ promptId: p.id, promptText: p.text, score, metrics }).catch(() => {}); } catch {}
     phaseRef.current = "result";
     setPhase("result");
+    play("chime");
   };
 
   const progress = remaining / DURATION;

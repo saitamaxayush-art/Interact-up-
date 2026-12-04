@@ -1,0 +1,50 @@
+"use client";
+
+import { useEffect, useSyncExternalStore } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import { play, setSoundEnabled, soundEnabled, subscribeSound, type SoundName } from "@/lib/sound";
+
+/**
+ * The corner sound switch, plus one site-wide listener: pressing a control gives a soft wooden tap.
+ * Any element can pick its own effect with data-sound="name".
+ */
+export function SoundToggle() {
+  const on = useSyncExternalStore(subscribeSound, soundEnabled, () => false);
+  useEffect(() => {
+    // Internal links are voiced by the page transition, so they are not clicked here too.
+    const pressable = "a[target='_blank'], button, summary, [role='option'], input[type='radio'], input[type='checkbox'], [data-sound]";
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.(pressable);
+      if (!el || el.closest("[data-sound-switch]")) return;
+      play((el.closest("[data-sound]")?.getAttribute("data-sound") as SoundName | undefined) ?? "click");
+    };
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
+
+  return (
+    <div data-sound-switch className="fixed right-3 bottom-3 z-[55] flex items-center gap-2 sm:right-5 sm:bottom-5">
+      {!on && (
+        <span aria-hidden className="hand hidden -rotate-3 rounded-md border-2 border-[#1b1714] bg-[#fffdf6] px-2 py-0.5 text-lg text-[#1b1714] sm:block">
+          turn the sound on
+        </span>
+      )}
+      <button
+        type="button"
+        aria-pressed={on}
+        onClick={() => setSoundEnabled(!on)}
+        className="flex h-12 items-center gap-2 rounded-md border-2 border-[#1b1714] bg-[#fffdf6] px-3 text-sm font-bold text-[#1b1714] shadow-[3px_4px_0_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-0.5"
+      >
+        {on ? <Volume2 aria-hidden className="size-5" /> : <VolumeX aria-hidden className="size-5" />}
+        <span className="sr-only">Sound effects</span>
+        <span aria-hidden className="flex h-5 items-end gap-0.5">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className={`w-1 rounded-[1px] bg-[#1b1714] ${on ? "eq-bar" : ""}`} style={{ height: on ? "100%" : "20%", animationDelay: `${i * 0.13}s` }} />
+          ))}
+        </span>
+      </button>
+    </div>
+  );
+}
