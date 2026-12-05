@@ -1,49 +1,52 @@
 "use client";
 
-// Erik Satie, Gymnopédie No. 1 (1888). The composition is in the public domain; this is our own
-// simplified arrangement, played live on the synthesised piano, so no recording is involved.
+// Bella Ciao, a traditional Italian folk song. The tune is in the public domain; this is our own
+// gentle arrangement in B minor, played live on the synthesised piano, so no recording is involved.
 import { audioRig, pianoNote } from "@/lib/sound";
 
 type Note = { beat: number; midi: number; vol: number; length: number };
 
-const BEAT = 0.8; // seconds; a slow three in a bar
+const BEAT = 0.5; // seconds; a light, walking 120 to the minute
+const BAR = 4;
 
-// Right hand, bar by bar from bar 5: [beat within the bar, MIDI note, beats held].
+// Right hand, one row per bar: [beat within the bar, MIDI note, beats held].
+// The first bar is only the three-note pickup, so the loop comes round naturally.
 const melody: [number, number, number][][] = [
-  [[1, 78, 1], [2, 81, 1]],
-  [[0, 79, 1], [1, 78, 1], [2, 73, 1]],
-  [[0, 71, 1], [1, 73, 1], [2, 74, 1]],
-  [[0, 69, 3]],
-  [[0, 66, 12]],
-  [],
-  [],
-  [],
-  [[1, 78, 1], [2, 81, 1]],
-  [[0, 79, 1], [1, 78, 1], [2, 73, 1]],
-  [[0, 71, 1], [1, 73, 1], [2, 74, 1]],
-  [[0, 69, 3]],
-  [[0, 73, 3]],
-  [[0, 78, 3]],
-  [[0, 64, 9]],
-  [],
-  [],
+  [[2.5, 66, 0.5], [3, 71, 0.5], [3.5, 73, 0.5]],
+  [[0, 74, 0.5], [0.5, 71, 2], [2.5, 66, 0.5], [3, 71, 0.5], [3.5, 73, 0.5]],
+  [[0, 74, 0.5], [0.5, 71, 2], [2.5, 66, 0.5], [3, 71, 0.5], [3.5, 73, 0.5]],
+  [[0, 74, 1], [1, 73, 0.5], [1.5, 71, 0.5], [2, 74, 1], [3, 73, 0.5], [3.5, 71, 0.5]],
+  [[0, 78, 1], [1, 78, 1], [2, 78, 1], [3, 76, 0.5], [3.5, 78, 0.5]],
+  [[0, 79, 0.5], [0.5, 79, 2], [2.5, 79, 0.5], [3, 78, 0.5], [3.5, 76, 0.5]],
+  [[0, 79, 0.5], [0.5, 78, 2], [2.5, 78, 0.5], [3, 76, 0.5], [3.5, 74, 0.5]],
+  [[0, 73, 1], [1, 78, 1], [2, 74, 1], [3, 73, 1]],
+  [[0, 71, 3]],
 ];
+
+// Left hand, one chord per bar: [bass, its fifth, chord].
+const Bm: [number, number, number[]] = [47, 42, [59, 62, 66]];
+const Em: [number, number, number[]] = [40, 47, [59, 64, 67]];
+const Fs7: [number, number, number[]] = [42, 49, [58, 61, 64]];
+const harmony = [Bm, Bm, Bm, Bm, Bm, Em, Bm, Fs7, Bm];
 
 function score(): { notes: Note[]; beats: number } {
   const notes: Note[] = [];
-  const bars = 4 + melody.length;
-  for (let bar = 0; bar < bars; bar++) {
-    const start = bar * 3;
-    // Left hand rocks between G major seventh and D major seventh.
-    const [bass, chord] = bar % 2 === 0 ? [43, [59, 62, 66]] : [38, [57, 61, 66]];
-    notes.push({ beat: start, midi: bass as number, vol: 0.075, length: 3.2 });
-    for (const midi of chord as number[]) notes.push({ beat: start + 1, midi, vol: 0.028, length: 2.4 });
-    for (const [at, midi, held] of melody[bar - 4] ?? []) {
-      notes.push({ beat: start + at, midi, vol: 0.085, length: Math.min(6, held * BEAT + 1.4) });
-    }
+  // Twice through: the second time the tune is answered quietly an octave higher.
+  for (let pass = 0; pass < 2; pass++) {
+    melody.forEach((line, bar) => {
+      const start = (pass * melody.length + bar) * BAR;
+      const [bass, fifth, chord] = harmony[bar];
+      notes.push({ beat: start, midi: bass, vol: 0.065, length: 1.6 });
+      notes.push({ beat: start + 2, midi: fifth, vol: 0.052, length: 1.4 });
+      for (const at of [1, 3]) for (const midi of chord) notes.push({ beat: start + at, midi, vol: 0.022, length: 0.9 });
+      for (const [at, midi, held] of line) {
+        notes.push({ beat: start + at, midi, vol: 0.085, length: held * BEAT + 1 });
+        if (pass === 1) notes.push({ beat: start + at, midi: midi + 12, vol: 0.026, length: held * BEAT + 0.8 });
+      }
+    });
   }
   notes.sort((a, b) => a.beat - b.beat);
-  return { notes, beats: bars * 3 };
+  return { notes, beats: 2 * melody.length * BAR };
 }
 
 /** Starts the piece, looping, and returns a function that fades it out. `onNote` follows along. */

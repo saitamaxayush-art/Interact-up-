@@ -1,7 +1,7 @@
 "use client";
 
-// The Speak Booth footer: a wall of level meters that is also a piano. Satie plays softly while it
-// is on screen, the keys dance along, and running the pointer across them plays them by hand.
+// The Speak Booth footer: a wall of level meters that is also a piano. Once sound is on, Bella Ciao
+// plays softly while it is on screen, the keys dance along, and the pointer can play them by hand.
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { Music, Pause } from "lucide-react";
@@ -9,7 +9,7 @@ import { jitter } from "@/components/motion/kinetic-title";
 import { audioRig, micIsOpen, pianoNote, setSoundEnabled, soundEnabled, subscribeSound } from "@/lib/sound";
 import { startTheme } from "@/lib/theme-music";
 
-// D major pentatonic over six octaves: every key agrees with the music underneath.
+// D major pentatonic (B minor's relative) over six octaves: every key agrees with the music underneath.
 const KEYS = Array.from({ length: 28 }, (_, i) => 38 + Math.floor(i / 5) * 12 + [0, 2, 4, 7, 9][i % 5]);
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
@@ -42,7 +42,7 @@ export function PianoStage() {
   const lastKey = useRef(-1);
   const live = useInView(root, { amount: 0.3 });
   const still = !!useReducedMotion();
-  const sound = useSyncExternalStore(subscribeSound, soundEnabled, () => true);
+  const sound = useSyncExternalStore(subscribeSound, soundEnabled, () => false);
   const mic = useSyncExternalStore(subscribeSound, micIsOpen, () => false);
   const unlocked = useAudioUnlocked();
   const [paused, setPaused] = useState(false);
@@ -105,7 +105,7 @@ export function PianoStage() {
   const hint = mic
     ? "Quiet while your mic is on."
     : !sound
-      ? "Sound is off."
+      ? "Sound is off. Tap the button to hear it."
       : !unlocked
         ? "Click anywhere to start the music."
         : "Run your cursor along the keys.";
@@ -115,6 +115,8 @@ export function PianoStage() {
       <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center justify-between gap-3 sm:inset-x-8">
         <button
           type="button"
+          aria-pressed={playing}
+          title={playing ? "Pause the music" : "Play the music"}
           onPointerDown={() => (wasPlaying.current = playing)}
           onKeyDown={() => (wasPlaying.current = playing)}
           onClick={() => {
@@ -124,11 +126,11 @@ export function PianoStage() {
           className="btn !border-on-deep !bg-on-deep !text-deep text-base"
         >
           {playing ? <Pause aria-hidden className="size-4" /> : <Music aria-hidden className="size-4" />}
-          {playing ? "Pause the music" : "Play the music"}
+          Bring Your Creativity
         </button>
         <p className="text-right">
           <span className="hand block text-2xl">{hint}</span>
-          <span className="block text-sm opacity-80">Playing: Satie, Gymnopédie No. 1</span>
+          <span className="block text-sm opacity-80">{playing ? "Playing" : "On the piano"}: Bella Ciao</span>
         </p>
       </div>
 
