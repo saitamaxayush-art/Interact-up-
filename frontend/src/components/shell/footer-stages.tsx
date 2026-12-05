@@ -9,6 +9,7 @@ import { play } from "@/lib/sound";
 import { jitter } from "@/components/motion/kinetic-title";
 import { MicSticker, NameBadge, StarBadge, TicketStub, UmmBubble } from "@/components/art/stickers";
 import { FooterPile } from "./footer-pile";
+import { PaperPlanes } from "./paper-planes";
 import { PianoStage } from "./piano-stage";
 
 type SceneProps = { live: boolean; still: boolean };
@@ -40,7 +41,7 @@ function spot(e: PointerEvent<HTMLDivElement>) {
   return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
 }
 
-/* Students: paper planes loop across the page. Click to throw another. */
+/* Students: paper planes fly, collide and fall (see paper-planes). This is the still version. */
 function PaperPlane({ color }: { color: string }) {
   return (
     <svg viewBox="0 0 100 60" className="w-full drop-shadow-[0_8px_8px_rgba(0,0,0,0.3)]">
@@ -52,50 +53,14 @@ function PaperPlane({ color }: { color: string }) {
 }
 
 function Planes({ live, still }: SceneProps) {
-  const [thrown, setThrown] = useState<{ id: number; y: number }[]>([]);
+  if (!still) return <PaperPlanes live={live} />;
   const colors = ["var(--accent)", "var(--pop)", "var(--on-deep)"];
   return (
-    <div
-      className="absolute inset-0 cursor-crosshair"
-      onPointerDown={(e) => {
-        if (still) return;
-        play("flick");
-        // Read the position now: the event is gone by the time React runs the updater.
-        const { y } = spot(e);
-        setThrown((t) => [...t.slice(-5), { id: (t.at(-1)?.id ?? 0) + 1, y }]);
-      }}
-    >
-      {[0, 1, 2, 3, 4].map((i) =>
-        still ? (
-          <div key={i} className="absolute w-24" style={{ left: `${10 + i * 18}%`, top: `${20 + (i % 3) * 18}%`, rotate: `${-8 + i * 4}deg` }}>
-            <PaperPlane color={colors[i % 3]} />
-          </div>
-        ) : (
-          live && (
-            <motion.div
-              key={i}
-              className="absolute w-16 sm:w-28"
-              style={{ top: `${14 + i * 13}%` }}
-              initial={{ left: "-15%" }}
-              animate={{ left: "112%", y: [0, -50, 20, -30, 0], rotate: [4, -16, 14, -10, 6] }}
-              transition={{ duration: 7 + i * 1.3, repeat: Infinity, delay: i * 1.1, ease: "linear" }}
-            >
-              <PaperPlane color={colors[i % 3]} />
-            </motion.div>
-          )
-        ),
-      )}
-      {thrown.map((p) => (
-        <motion.div
-          key={p.id}
-          className="absolute w-32"
-          style={{ top: `${p.y - 8}%` }}
-          initial={{ left: "-15%", rotate: 10 }}
-          animate={{ left: "115%", y: [0, -90, -40], rotate: [10, -25, 8] }}
-          transition={{ duration: 1.8, ease: "easeOut" }}
-        >
-          <PaperPlane color={colors[p.id % 3]} />
-        </motion.div>
+    <div className="absolute inset-0">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className="absolute w-24" style={{ left: `${10 + i * 18}%`, top: `${20 + (i % 3) * 18}%`, rotate: `${-8 + i * 4}deg` }}>
+          <PaperPlane color={colors[i % 3]} />
+        </div>
       ))}
     </div>
   );
