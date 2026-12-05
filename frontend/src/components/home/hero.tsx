@@ -2,7 +2,7 @@ import Link from "next/link";
 import { KineticTitle } from "@/components/motion/kinetic-title";
 import { Draggable, Magnetic } from "@/components/motion/primitives";
 import { CueCard, NameBadge, StarBadge, UmmBubble } from "@/components/art/stickers";
-import { HeroMic } from "@/components/three/hero-mic";
+import { StageAct } from "@/components/home/stage-act";
 
 export function Hero() {
   return (
@@ -47,11 +47,11 @@ export function Hero() {
         <CueCard />
       </Draggable>
 
-      {/* the stage: an arch with the mic standing in it */}
+      {/* the stage: an arch with a speaker finding their voice on it */}
       <div className="relative mt-10 sm:mt-4">
         <div aria-hidden className="intro-rise [--d:0.2s] absolute inset-x-[-10%] bottom-0 h-[62%] rounded-t-[50%] bg-deep" />
         <div className="intro-rise [--d:0.45s] relative">
-          <HeroMic className="relative mx-auto w-[min(92vw,560px)] pb-10 text-on-deep" beam="#fff1c1" accent="#e3242b" />
+          <StageAct className="relative mx-auto w-[min(96vw,720px)] pb-10 text-on-deep" />
         </div>
       </div>
     </section>
