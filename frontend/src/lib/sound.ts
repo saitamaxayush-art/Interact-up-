@@ -36,6 +36,19 @@ export function soundEnabled() {
   }
 }
 
+/** True only when sound is switched on and the browser is really letting it out. */
+export function soundLive() {
+  return soundEnabled() && rig?.ctx.state === "running";
+}
+
+/**
+ * Browsers hold audio back until the visitor interacts with each newly loaded page. Call this from
+ * any gesture so a remembered "on" starts working at once.
+ */
+export function unlockSound() {
+  if (soundEnabled() && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) audio();
+}
+
 export function setSoundEnabled(on: boolean) {
   try {
     localStorage.setItem(KEY, on ? "on" : "off");
@@ -91,8 +104,10 @@ function audio(): Rig | null {
     dry.connect(limiter);
     wet.connect(room).connect(level).connect(limiter);
     rig = { ctx, dry, wet, noise: noiseBuffer(ctx, 2, 0) };
+    ctx.addEventListener("statechange", () => window.dispatchEvent(new Event(EVENT)));
   }
-  if (rig.ctx.state === "suspended") void rig.ctx.resume();
+  // Not just "suspended": iOS also parks audio as "interrupted" after a call or an app switch.
+  if (rig.ctx.state !== "running" && rig.ctx.state !== "closed") void rig.ctx.resume();
   return rig;
 }
 

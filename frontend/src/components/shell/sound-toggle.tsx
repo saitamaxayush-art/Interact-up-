@@ -1,15 +1,23 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { play, setSoundEnabled, soundEnabled, subscribeSound, type SoundName } from "@/lib/sound";
+import { play, setSoundEnabled, soundLive, subscribeSound, unlockSound, type SoundName } from "@/lib/sound";
 
 /**
  * The corner sound switch, plus one site-wide listener: pressing a control gives a soft wooden tap.
  * Any element can pick its own effect with data-sound="name".
  */
 export function SoundToggle() {
-  const on = useSyncExternalStore(subscribeSound, soundEnabled, () => false);
+  // The switch shows what can actually be heard, not just what was chosen on an earlier visit.
+  const on = useSyncExternalStore(subscribeSound, soundLive, () => false);
+  // What it showed when it was pressed. The same press can unlock audio before the click lands.
+  const wasOn = useRef(false);
+  useEffect(() => {
+    const gestures = ["pointerdown", "pointerup", "touchend", "keydown", "click"] as const;
+    gestures.forEach((g) => window.addEventListener(g, unlockSound, { passive: true }));
+    return () => gestures.forEach((g) => window.removeEventListener(g, unlockSound));
+  }, []);
   useEffect(() => {
     // Internal links are voiced by the page transition, so they are not clicked here too.
     const pressable = "a[target='_blank'], button, summary, [role='option'], input[type='radio'], input[type='checkbox'], [data-sound]";
@@ -45,7 +53,9 @@ export function SoundToggle() {
       <button
         type="button"
         aria-pressed={on}
-        onClick={() => setSoundEnabled(!on)}
+        onPointerDown={() => (wasOn.current = soundLive())}
+        onKeyDown={() => (wasOn.current = soundLive())}
+        onClick={() => setSoundEnabled(!wasOn.current)}
         className="flex h-12 items-center gap-2 rounded-md border-2 border-[#1b1714] bg-[#fffdf6] px-3 text-sm font-bold text-[#1b1714] shadow-[3px_4px_0_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-0.5"
       >
         {on ? <Volume2 aria-hidden className="size-5" /> : <VolumeX aria-hidden className="size-5" />}
