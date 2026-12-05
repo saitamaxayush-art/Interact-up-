@@ -10,10 +10,10 @@ export function jitter(i: number, seed = 1) {
   return Math.round((x - Math.floor(x)) * 1e4) / 1e4;
 }
 
-/** True once the first-visit curtain has started to part, or when there is no intro at all. */
+/** True once the first-visit name has cleared, or when there is no intro at all. */
 function curtainIsUp() {
-  const opening = document.querySelector(".intro-curtain")?.getAnimations()[0];
-  return !opening || Number(opening.currentTime ?? 0) >= 2130;
+  const opening = document.querySelector(".intro-cue")?.getAnimations()[0];
+  return !opening || Number(opening.currentTime ?? 0) >= 2090; // the cue in intro-loader fires at 2.1s
 }
 
 function watchCurtain(changed: () => void) {

@@ -1,71 +1,53 @@
-import { Logo } from "@/components/art/stickers";
-
 /**
- * First-visit opening night: a spotlight finds the logo on a closed velvet curtain, the curtain
- * parts, and the page takes the stage piece by piece (anything marked .intro-rise, plus headlines).
- * Pure CSS on transform and opacity, so it stays smooth while the page is still loading. A tap,
- * key or scroll hurries it along. An inline script adds .no-intro on repeat visits in a session.
+ * First-visit opening: "InteractUp" pops up letter by letter on the home page's own colour, then
+ * the letters lift away and the screen dissolves into the hero as its pieces rise into place
+ * (anything marked .intro-rise, plus headlines). Pure CSS on transform and opacity, so it stays
+ * smooth. It waits on a plain yellow screen until the page has loaded and the browser has stopped
+ * stalling (React has started, see intro-gate), so every letter gets its own moment. A tap, key or scroll hurries it along. An inline
+ * script adds .no-intro on repeat visits in a session.
  */
+
+const NAME = "InteractUp";
+
+/** Same jitter as the headline, kept local so this server component pulls in no client code. */
+function jitter(i: number, seed = 1) {
+  const x = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
+  return Math.round((x - Math.floor(x)) * 1e4) / 1e4;
+}
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 export function IntroLoader() {
   return (
     <div aria-hidden className="intro-loader">
-      <div className="intro-curtain intro-left">
-        <div className="intro-cloth" />
-      </div>
-      <div className="intro-curtain intro-right">
-        <div className="intro-cloth" />
-      </div>
-      <div className="intro-spot" />
-      <div className="intro-centre">
-        <div className="intro-logo">
-          <Logo className="w-[min(66vw,380px)]" bg="#ffc531" fg="#3d0610" />
-        </div>
-        <p className="intro-line hand text-2xl sm:text-3xl">The stage is yours.</p>
-        <div className="intro-track">
-          <div className="intro-fill" />
-        </div>
-      </div>
-      <div className="intro-valance" />
+      <p className="intro-name display">
+        {NAME.split("").map((ch, i) => (
+          <span key={i} className="intro-letter" style={{ "--i": i, "--r": `${r2((jitter(i, 7) - 0.5) * 18)}deg` } as React.CSSProperties}>
+            {ch}
+          </span>
+        ))}
+      </p>
+      <i className="intro-cue" />
       <style>{`
-        .intro-loader{position:fixed;inset:0;z-index:150;overflow:hidden;pointer-events:none;color:#fff5da;
-          animation:intro-gone 1ms linear 3.75s forwards}
-        .intro-curtain{position:absolute;top:0;bottom:0;width:50.5%;will-change:transform}
-        .intro-left{left:0;transform-origin:0 0;animation:intro-open-left 1.55s cubic-bezier(.7,0,.2,1) 2.15s forwards}
-        .intro-right{right:0;transform-origin:100% 0;animation:intro-open-right 1.55s cubic-bezier(.7,0,.2,1) 2.15s forwards}
-        .intro-cloth{position:absolute;inset:0;
-          background:
-            linear-gradient(180deg,rgba(20,2,6,.55),rgba(20,2,6,0) 30%,rgba(20,2,6,0) 72%,rgba(20,2,6,.6)),
-            repeating-linear-gradient(90deg,#4a0710 0,#8e121d 3.2vmax,#b51d27 4.4vmax,#7c0e19 6.2vmax,#4a0710 8vmax)}
-        .intro-left .intro-cloth{box-shadow:12px 0 40px rgba(0,0,0,.45);border-right:3px solid #ffc531}
-        .intro-right .intro-cloth{box-shadow:-12px 0 40px rgba(0,0,0,.45);border-left:3px solid #ffc531}
-        .intro-valance{position:absolute;left:0;right:0;top:0;height:clamp(44px,9vh,90px);
-          background:repeating-linear-gradient(90deg,#3a050c 0,#7c0e19 40px,#3a050c 80px);
-          -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 23px) no-repeat,radial-gradient(40px 24px at 50% 0,#000 98%,transparent) bottom/80px 24px repeat-x;
-          mask:linear-gradient(#000 0 0) top/100% calc(100% - 23px) no-repeat,radial-gradient(40px 24px at 50% 0,#000 98%,transparent) bottom/80px 24px repeat-x;
-          animation:intro-valance 1.1s cubic-bezier(.7,0,.2,1) 2.45s forwards}
-        .intro-spot{position:absolute;inset:0;
-          background:radial-gradient(ellipse 46vmax 40vmax at 50% 48%,rgba(255,232,160,.42),rgba(255,197,49,.12) 48%,rgba(12,1,4,.55) 100%);
-          animation:intro-light 1.1s cubic-bezier(.4,0,.2,1) backwards,intro-fade .7s ease 2.15s forwards}
-        .intro-centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-          animation:intro-leave .6s cubic-bezier(.6,0,.4,1) 1.95s forwards}
-        .intro-logo{filter:drop-shadow(0 18px 24px rgba(0,0,0,.45));animation:intro-arrive 1.2s cubic-bezier(.16,1,.3,1) .2s both}
-        .intro-line{animation:intro-arrive .9s cubic-bezier(.16,1,.3,1) .6s both}
-        .intro-track{width:min(40vw,200px);height:3px;border-radius:3px;overflow:hidden;background:rgba(255,245,218,.18);animation:intro-light .5s ease .5s both}
-        .intro-fill{height:100%;background:#ffc531;transform-origin:0 50%;animation:intro-fill 1.35s cubic-bezier(.65,0,.35,1) .6s both}
-        @keyframes intro-light{from{opacity:0}}
+        .intro-loader{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;pointer-events:none;
+          background:#ffc531;animation:intro-fade .55s cubic-bezier(.4,0,.2,1) 2s forwards,intro-gone 1ms linear 2.6s forwards}
+        .intro-cue{position:absolute;animation:intro-cue 1ms linear 2.1s both}
+        .intro-name{margin:0;font-size:clamp(3.4rem,15vw,11rem);line-height:1;color:#3d0610;white-space:nowrap}
+        .intro-letter{display:inline-block;will-change:transform,opacity;
+          animation:intro-pop .6s cubic-bezier(.22,1.45,.36,1) calc(.1s + var(--i) * .075s) both,
+                    intro-out .5s cubic-bezier(.55,0,.75,.25) calc(1.7s + var(--i) * .03s) forwards}
+        @keyframes intro-pop{from{opacity:0;transform:translateY(.6em) scale(.4) rotate(var(--r))}55%{opacity:1}to{opacity:1;transform:none}}
+        @keyframes intro-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-.5em) scale(1.08) rotate(calc(var(--r) * -.5))}}
         @keyframes intro-fade{to{opacity:0}}
-        @keyframes intro-arrive{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
-        @keyframes intro-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-        @keyframes intro-leave{to{opacity:0;transform:translateY(-34px) scale(.97)}}
-        @keyframes intro-open-left{to{transform:translateX(-102%) scaleX(.55)}}
-        @keyframes intro-open-right{to{transform:translateX(102%) scaleX(.55)}}
-        @keyframes intro-valance{to{transform:translateY(-110%)}}
+        @keyframes intro-cue{to{opacity:1}}
         @keyframes intro-gone{to{visibility:hidden}}
 
-        /* The page itself arrives as the curtain parts. translate and scale leave transform free. */
-        html:not(.no-intro) .intro-rise{animation:intro-rise 1.15s cubic-bezier(.16,1,.3,1) calc(2.45s + var(--d,0s)) backwards}
-        @keyframes intro-rise{from{opacity:0;translate:0 44px;scale:.965}}
+        /* The hero rises in as the name clears. translate and scale leave transform free. */
+        html:not(.no-intro) .intro-rise{animation:intro-rise 1.1s cubic-bezier(.16,1,.3,1) calc(2.05s + var(--d,0s)) backwards}
+        @keyframes intro-rise{from{opacity:0;translate:0 40px;scale:.97}}
 
+        /* Held on the first frame until the script says the page is calm enough to play smoothly. */
+        .intro-wait .intro-loader,.intro-wait .intro-loader *,.intro-wait .intro-rise{animation-play-state:paused}
         .no-intro .intro-loader{display:none}
         @media (prefers-reduced-motion: reduce){.intro-loader{display:none}html:not(.no-intro) .intro-rise{animation:none}}
       `}</style>
@@ -76,8 +58,13 @@ export function IntroLoader() {
 // Runs before first paint. Decides whether to play the opening, lets any input speed it up, and
 // retires it once finished so later page changes do not replay the entrances.
 export const introScript = `(function(){var d=document.documentElement;try{if(sessionStorage.getItem('iu-intro')){d.classList.add('no-intro');return}sessionStorage.setItem('iu-intro','1')}catch(e){d.classList.add('no-intro');return}
+d.classList.add('intro-wait');var t0=performance.now();
+function go(){if(go.on)return;go.on=1;d.classList.remove('intro-wait')}
+function settle(){if(settle.on)return;settle.on=1;var last=performance.now(),calm=0;function f(n){calm=n-last<24?calm+1:0;last=n;if(calm>=8||n-t0>3200)go();else requestAnimationFrame(f)}requestAnimationFrame(f)}
+function loaded(){if(window.__iuReady)settle();else addEventListener('iu:ready',settle)}
+if(document.readyState==='complete')loaded();else addEventListener('load',loaded);setTimeout(go,3600);
 var inputs=['pointerdown','keydown','wheel','touchstart'];
-function hurry(){if(!document.getAnimations)return;document.getAnimations().forEach(function(a){if(/^intro-/.test(a.animationName||''))a.updatePlaybackRate(3)})}
+function hurry(){go();if(!document.getAnimations)return;document.getAnimations().forEach(function(a){if(/^intro-/.test(a.animationName||''))a.updatePlaybackRate(3)})}
 inputs.forEach(function(n){addEventListener(n,hurry,{passive:true})});
 function done(e){if(e.animationName!=='intro-gone')return;document.removeEventListener('animationend',done);inputs.forEach(function(n){removeEventListener(n,hurry)});setTimeout(function(){d.classList.add('no-intro')},2500)}
 document.addEventListener('animationend',done)})()`;

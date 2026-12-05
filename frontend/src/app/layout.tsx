@@ -6,6 +6,7 @@ import { RouteCurtain } from "@/components/shell/route-curtain";
 import { SoundToggle } from "@/components/shell/sound-toggle";
 import { CommandMenu } from "@/components/shell/command-menu";
 import { IntroLoader, introScript } from "@/components/shell/intro-loader";
+import { IntroGate } from "@/components/shell/intro-gate";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <IntroLoader />
+        <IntroGate />
         <SmoothScroll>
           {children}
           <RouteCurtain />

@@ -3,7 +3,7 @@
 // Sounds answer something the visitor did, or mark a rare moment. Nothing fires per letter.
 // The site starts muted. The visitor turns sound on, and the choice is remembered on this device.
 
-export type SoundName = "click" | "pop" | "drop" | "thud" | "note" | "whoosh" | "curtain" | "reveal" | "stretch" | "flick" | "chime" | "stamp" | "bell" | "launch" | "open" | "door" | "deal" | "count" | "toggle";
+export type SoundName = "click" | "pop" | "drop" | "thud" | "note" | "whoosh" | "curtain" | "reveal" | "stretch" | "flick" | "chime" | "stamp" | "bell" | "launch" | "open" | "door" | "deal" | "count" | "toggle" | "letter";
 
 const KEY = "iu-sound";
 const EVENT = "iu:sound";
@@ -23,10 +23,12 @@ export function micIsOpen() {
   return micOpen;
 }
 const lastPlayed: Partial<Record<SoundName, number>> = {};
-const gaps: Partial<Record<SoundName, number>> = { click: 60, pop: 90, thud: 160, note: 140, flick: 90, door: 650, open: 120, curtain: 400, reveal: 400, whoosh: 300, stretch: 500 };
+const gaps: Partial<Record<SoundName, number>> = { click: 60, pop: 90, thud: 160, note: 140, flick: 90, door: 650, open: 120, curtain: 400, reveal: 400, whoosh: 300, stretch: 500, letter: 20 };
 
 // C major pentatonic, so any two notes that overlap still agree.
 const scale = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+// The same scale carried two notes higher, so the opening's ten letters climb without repeating.
+const climb = [...scale, 1174.66, 1318.51];
 
 export function soundEnabled() {
   try {
@@ -34,6 +36,21 @@ export function soundEnabled() {
   } catch {
     return false;
   }
+}
+
+/**
+ * For moments that happen before the visitor has interacted (the opening). Plays only if sound is
+ * on and the browser already lets this site make sound; otherwise stays silent and queues nothing.
+ */
+export function playIfAudible(name: SoundName, step = 0) {
+  if (typeof window === "undefined" || micOpen || !soundEnabled()) return;
+  const r = audio();
+  if (r?.ctx.state === "running") play(name, 1, true, step);
+}
+
+/** Start the audio engine ahead of a moment that will need it, if sound is on. It may take a beat to wake. */
+export function warmSound() {
+  if (typeof window !== "undefined" && !micOpen && soundEnabled()) audio();
 }
 
 /** True only when sound is switched on and the browser is really letting it out. */
@@ -245,6 +262,16 @@ export function play(name: SoundName, strength = 1, force = false, step = 0) {
       marimba(r, 523.25, 0.07 * v, 0, 0.25);
       marimba(r, 698.46, 0.07 * v, 0.07, 0.3);
       break;
+    case "letter": { // a soft marimba pop that climbs with each letter, with a sparkle on the last
+      const f = climb[Math.min(climb.length - 1, Math.max(0, step))];
+      marimba(r, f, 0.1 * v, 0, 0.45);
+      tone(r, f * 0.5, { to: f * 0.75, dur: 0.09, vol: 0.05 * v, space: 0.2 });
+      if (step >= climb.length - 1) {
+        tone(r, f * 2, { dur: 0.7, vol: 0.03 * v, delay: 0.06, space: 0.8 });
+        tone(r, f * 3, { dur: 0.45, vol: 0.015 * v, delay: 0.1, space: 0.8 });
+      }
+      break;
+    }
     case "chime":
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => marimba(r, f, 0.11 * v, i * 0.085, 0.7));
       break;
