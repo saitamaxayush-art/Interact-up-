@@ -1,13 +1,24 @@
 "use client";
 
 import { motion, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 
 // Deterministic jitter so server and client render the same tilt per letter.
 export function jitter(i: number, seed = 1) {
   const x = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
   // Rounded: Math.sin differs in the last digits between server and browser.
   return Math.round((x - Math.floor(x)) * 1e4) / 1e4;
+}
+
+/** True once the first-visit curtain has started to part, or when there is no intro at all. */
+function curtainIsUp() {
+  const opening = document.querySelector(".intro-curtain")?.getAnimations()[0];
+  return !opening || Number(opening.currentTime ?? 0) >= 2130;
+}
+
+function watchCurtain(changed: () => void) {
+  document.addEventListener("animationstart", changed);
+  return () => document.removeEventListener("animationstart", changed);
 }
 
 type Props = {
@@ -33,7 +44,8 @@ export function KineticTitle({ lines, className, lineClassName, as = "h1", delay
   const reduce = useReducedMotion();
   const wrap = useRef<HTMLElement | null>(null);
   const seen = useInView(wrap, { once: true, margin: "-20% 0px" });
-  const play = trigger === "mount" || seen;
+  const curtainUp = useSyncExternalStore(watchCurtain, curtainIsUp, () => false);
+  const play = trigger === "mount" ? curtainUp : seen;
   const Tag = as;
 
   useEffect(() => {
