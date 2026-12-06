@@ -82,11 +82,6 @@ export function SiteFooter({ palette }: { palette: PaletteName }) {
                     </Link>
                   </li>
                 ))}
-              <li>
-                <Link href="/verify" className="display-soft text-2xl hover:underline hover:decoration-4 hover:underline-offset-4">
-                  Verify a certificate
-                </Link>
-              </li>
             </ul>
           </nav>
         </div>

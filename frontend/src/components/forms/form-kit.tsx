@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useActionState, useEffect, useId, type ReactNode } from "react";
+import { useActionState, useEffect, useId, useState, type ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { play } from "@/lib/sound";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/types";
@@ -53,8 +54,10 @@ function Field({ f, error, id, value }: { f: FieldDef; error?: string; id: strin
             </option>
           ))}
         </select>
+      ) : f.type === "password" ? (
+        <PasswordInput common={common} autoComplete={f.autoComplete} placeholder={f.placeholder} />
       ) : (
-        <input {...common} type={f.type ?? "text"} autoComplete={f.autoComplete} placeholder={f.placeholder} defaultValue={f.type === "password" ? undefined : value} />
+        <input {...common} type={f.type ?? "text"} autoComplete={f.autoComplete} placeholder={f.placeholder} defaultValue={value} />
       )}
       {f.hint && (
         <p id={`${fid}-hint`} className="mt-1 text-sm opacity-75">
@@ -66,6 +69,25 @@ function Field({ f, error, id, value }: { f: FieldDef; error?: string; id: strin
           {error}
         </p>
       )}
+    </div>
+  );
+}
+
+/** A password box with a show/hide switch. Never refilled after an error. */
+function PasswordInput({ common, autoComplete, placeholder }: { common: Record<string, unknown>; autoComplete?: string; placeholder?: string }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative">
+      <input {...common} type={shown ? "text" : "password"} autoComplete={autoComplete} placeholder={placeholder} className="field-input pr-12" />
+      <button
+        type="button"
+        onClick={() => setShown((v) => !v)}
+        aria-pressed={shown}
+        className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-md opacity-75 hover:opacity-100"
+      >
+        {shown ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
+        <span className="sr-only">{shown ? "Hide password" : "Show password"}</span>
+      </button>
     </div>
   );
 }
@@ -82,6 +104,7 @@ export function ActionForm({
   title,
   intro,
   className,
+  footer,
 }: {
   action: Action;
   fields: FieldDef[];
@@ -90,6 +113,8 @@ export function ActionForm({
   title?: string;
   intro?: string;
   className?: string;
+  /** Links under the submit button, like "Forgot your password?". */
+  footer?: ReactNode;
 }) {
   const [state, formAction] = useActionState(action, null);
   const id = useId();
@@ -139,6 +164,7 @@ export function ActionForm({
             <div>
               <Submit>{submitLabel}</Submit>
             </div>
+            {footer && <div className="text-sm">{footer}</div>}
           </motion.form>
         )}
       </AnimatePresence>

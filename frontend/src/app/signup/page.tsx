@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/shell/page-shell";
+import { Suspense } from "react";
 import { SignUpForm } from "@/components/auth/sign-up-form";
+import { SignedInRedirect } from "@/components/auth/signed-in-redirect";
 
 export const metadata: Metadata = {
   title: "Create an account",
@@ -20,6 +22,7 @@ export default function SignUpPage() {
             </p>
             <ul className="measure mt-6 grid gap-2 text-lg">
               <li>Practise on any day and the streak counts it.</li>
+              <li>Earn streak badges at 3, 7, 14, 21, 45 and 90 days, and climb the leaderboard.</li>
               <li>Reach 21 days in a row and get a certificate anyone can verify.</li>
               <li>See the events you registered for in one place.</li>
             </ul>
@@ -30,7 +33,12 @@ export default function SignUpPage() {
               </Link>
             </p>
           </div>
-          <SignUpForm />
+          <div>
+            <Suspense fallback={null}>
+              <SignedInRedirect />
+            </Suspense>
+            <SignUpForm />
+          </div>
         </div>
       </section>
     </PageShell>

@@ -6,7 +6,8 @@ import { play } from "@/lib/sound";
 import { useMemo, useState } from "react";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import type { Circle } from "@/lib/types";
-import { saveQuizResult } from "@/lib/actions";
+import { saveQuizResult, type SaveResult } from "@/lib/actions";
+import { RoundReward } from "@/components/speak/round-reward";
 
 type Option = { label: string; boost: Record<string, number> };
 type Question = { q: string; options: Option[] };
@@ -66,6 +67,8 @@ const cardColors = ["#fffdf6", "#ffc531", "#ff5d3a", "#8fe3b0", "#8ccbff"];
 export function CircleQuiz({ circles }: { circles: Circle[] }) {
   const [answers, setAnswers] = useState<number[]>([]);
   const [dir, setDir] = useState(1);
+  // A member's quiz also counts as a day of practice and can earn badges.
+  const [reward, setReward] = useState<(SaveResult & { ok: true })["data"] | null>(null);
   const reduce = useReducedMotion();
   const step = answers.length;
   const done = step >= questions.length;
@@ -90,7 +93,7 @@ export function CircleQuiz({ circles }: { circles: Circle[] }) {
       } catch {
         /* ignore */
       }
-      try { const s: Record<string, number> = {}; next.forEach((a, qi) => Object.entries(questions[qi].options[a].boost).forEach(([k, v]) => (s[k] = (s[k] ?? 0) + v))); void saveQuizResult({ answers: next, matchedSlugs: Object.keys(s).sort((x, y) => s[y] - s[x]).slice(0, 3) }).catch(() => {}); } catch {}
+      try { const s: Record<string, number> = {}; next.forEach((a, qi) => Object.entries(questions[qi].options[a].boost).forEach(([k, v]) => (s[k] = (s[k] ?? 0) + v))); saveQuizResult({ answers: next, matchedSlugs: Object.keys(s).sort((x, y) => s[y] - s[x]).slice(0, 3) }).then((r) => setReward(r.ok ? r.data : null)).catch(() => {}); } catch {}
     }
   };
 
@@ -130,6 +133,7 @@ export function CircleQuiz({ circles }: { circles: Circle[] }) {
           <h2 className="display text-6xl sm:text-7xl">Try {top.c.name}.</h2>
           <p className="mt-4 text-xl">{top.c.summary}</p>
           <p className="mt-2 font-semibold">{top.c.format}</p>
+          {reward?.saved && (reward.certificateCode || reward.newBadges.length > 0) && <RoundReward reward={reward} />}
           <p className="mt-8 text-sm font-semibold">Also worth a look</p>
           <ul className="mt-2 space-y-2">
             {rest.slice(0, 2).map((r) => (

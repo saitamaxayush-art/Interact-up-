@@ -7,4 +7,5 @@ export const TAGS = {
   speakPrompts: "speak-prompts",
   impactStats: "impact-stats",
   certificate: (code: string) => `certificate:${code}`,
+  badges: "badges",
 } as const;

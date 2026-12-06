@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const name = z.string().trim().min(2, "Enter your full name").max(80, "Keep it under 80 characters");
-const email = z.email("Enter an email address like name@college.edu").max(120);
+const email = z.string().trim().toLowerCase().pipe(z.email("Enter an email address like name@college.edu").max(120));
 
 export const inquirySchema = z.object({
   type: z.enum(["college", "partner", "coaching"]),

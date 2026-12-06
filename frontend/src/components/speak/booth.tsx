@@ -4,13 +4,14 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Mic, RotateCcw, Shuffle, Square, Timer } from "lucide-react";
+import { Mic, RotateCcw, Shuffle, Square } from "lucide-react";
 import type { SpeakMetrics, SpeakPrompt } from "@/lib/types";
 import { useMicLevel } from "@/lib/use-mic-level";
 import { getRecognition, speechSupported, type Recognition } from "@/lib/speech";
-import { FILLER_RE, countFillers, saveAttempt, scoreAttempt, timerOnlyScore, type Breakdown } from "@/lib/speak-score";
+import { FILLER_RE, countFillers, saveAttempt, scoreAttempt, type Breakdown } from "@/lib/speak-score";
 import { CountUp } from "@/components/motion/primitives";
-import { saveSpeakAttempt } from "@/lib/actions";
+import { saveSpeakAttempt, type SaveResult } from "@/lib/actions";
+import { RoundReward } from "./round-reward";
 import { MicSticker } from "@/components/art/stickers";
 import { play } from "@/lib/sound";
 import { useLenis } from "@/components/motion/smooth-scroll";
@@ -18,7 +19,7 @@ import { useLenis } from "@/components/motion/smooth-scroll";
 const MicScene = dynamic(() => import("@/components/three/mic-scene"), { ssr: false });
 
 const DURATION = 30;
-type Phase = "setup" | "countdown" | "live" | "rate" | "result";
+type Phase = "setup" | "countdown" | "live" | "scoring" | "result";
 type Difficulty = SpeakPrompt["difficulty"] | "any";
 
 type Stats = {
@@ -55,12 +56,6 @@ const freshStats = (): Stats => ({
   windows: [],
 });
 
-const selfQuestions = [
-  "Did you keep talking for the full 30 seconds?",
-  "Did you stay on the topic?",
-  "Did you finish with a clear final point?",
-];
-
 const FILLER_ONE = new RegExp(`^${FILLER_RE.source}$`, "i");
 
 function Highlighted({ text }: { text: string }) {
@@ -87,8 +82,6 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
   const pool = useMemo(() => (difficulty === "any" ? prompts : prompts.filter((p) => p.difficulty === difficulty)), [prompts, difficulty]);
   const prompt = pool[idx % pool.length];
 
-  const [mode, setMode] = useState<"voice" | "timer">("voice");
-  const [roundMode, setRoundMode] = useState<"voice" | "timer">("voice");
   const [transcribe, setTranscribe] = useState(false);
   const [canTranscribe, setCanTranscribe] = useState(false);
   const [phase, setPhase] = useState<Phase>("setup");
@@ -96,12 +89,12 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
   const [remaining, setRemaining] = useState(DURATION);
   const [liveText, setLiveText] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
-  const [ratings, setRatings] = useState<number[]>([0, 0, 0]);
+  // What the server said about this round: saved to a member's streak, and anything it earned.
+  const [reward, setReward] = useState<(SaveResult & { ok: true })["data"] | "pending" | null>(null);
   const [result, setResult] = useState<{ score: number; parts: Breakdown; tip: string; metrics: SpeakMetrics; prompt: string } | null>(null);
 
   const stats = useRef<Stats>(freshStats());
   const phaseRef = useRef<Phase>("setup");
-  const modeRef = useRef<"voice" | "timer">("voice");
   const startAt = useRef(0);
   const recog = useRef<Recognition | null>(null);
   const finalText = useRef("");
@@ -212,13 +205,9 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
 
   const finish = useCallback(() => {
     if (phaseRef.current !== "live") return;
-    phaseRef.current = "rate";
+    phaseRef.current = "scoring";
     stopRecognition();
     const elapsed = Math.min(DURATION, (performance.now() - startAt.current) / 1000);
-    if (modeRef.current === "timer") {
-      setPhase("rate");
-      return;
-    }
     stopMic();
     const s = stats.current;
     const total = Math.max(1, s.total || elapsed);
@@ -244,7 +233,10 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
     const p = promptRef.current;
     setResult({ ...scored, metrics, prompt: p.text });
     saveAttempt({ id: `${Date.now()}`, promptId: p.id, promptText: p.text, createdAt: new Date().toISOString(), score: scored.score, metrics });
-    try { void saveSpeakAttempt({ promptId: p.id, promptText: p.text, score: scored.score, metrics }).catch(() => {}); } catch {}
+    setReward("pending");
+    saveSpeakAttempt({ promptId: p.id, promptText: p.text, score: scored.score, metrics })
+      .then((res) => setReward(res.ok ? res.data : null))
+      .catch(() => setReward(null));
     phaseRef.current = "result";
     setPhase("result");
     play("chime");
@@ -261,7 +253,7 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- phase transition driven by the timer
       setRemaining(DURATION);
       setPhase("live");
-      if (modeRef.current === "voice" && transcribe) startRecognition();
+      if (transcribe) startRecognition();
       return;
     }
     const t = setTimeout(() => setCount((c) => c - 1), 900);
@@ -295,19 +287,14 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
     setNotice(null);
     setLiveText("");
     setResult(null);
-    setRatings([0, 0, 0]);
+    setReward(null);
     stats.current = freshStats();
-    let m = mode;
-    if (m === "voice") {
-      const ok = await startMic();
-      if (!ok) {
-        m = "timer";
-        setMode("timer");
-        setNotice("We couldn't use your mic, so this round is timer-only. You'll rate yourself at the end.");
-      }
+    // Every round is scored from the mic. It is asked for again each time, so one refusal never sticks.
+    const ok = await startMic();
+    if (!ok) {
+      setNotice("The booth needs your mic to score the round. Allow it in your browser's site settings, then press Start again. Audio stays on your device.");
+      return;
     }
-    modeRef.current = m;
-    setRoundMode(m);
     // Keep the stage and timer in view: the setup panel collapses when the round starts.
     const top = (rootRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY - 90;
     if (lenis) lenis.scrollTo(top, { duration: 0.8 });
@@ -327,19 +314,6 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
   const shuffle = () => {
     if (pool.length < 2) return;
     setIdx((i) => (i + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length);
-  };
-
-  const submitRatings = () => {
-    const score = timerOnlyScore(ratings);
-    const p = promptRef.current;
-    const metrics: SpeakMetrics = { durationS: DURATION, speakingRatio: 0, longestPauseS: 0, pauses: 0, steadiness: 0, words: null, wpm: null, fillers: null, transcript: null, mode: "timer" };
-    const parts: Breakdown = selfQuestions.map((q, i) => ({ key: `q${i}`, label: q, value: (ratings[i] - 1) / 4, note: `You rated this ${ratings[i]} out of 5.` }));
-    setResult({ score, parts, metrics, prompt: p.text, tip: "Try a voice round next time for an automatic scorecard on pauses and volume." });
-    saveAttempt({ id: `${Date.now()}`, promptId: p.id, promptText: p.text, createdAt: new Date().toISOString(), score, metrics });
-    try { void saveSpeakAttempt({ promptId: p.id, promptText: p.text, score, metrics }).catch(() => {}); } catch {}
-    phaseRef.current = "result";
-    setPhase("result");
-    play("chime");
   };
 
   const progress = remaining / DURATION;
@@ -380,13 +354,13 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
               </span>
             </div>
           )}
-          {live && roundMode === "voice" && (
+          {live && (
             <p className="absolute bottom-4 left-4 flex items-center gap-2 rounded-md bg-[#e3242b] px-3 py-1.5 text-sm font-bold text-white">
               <span className="size-2.5 animate-pulse rounded-sm bg-white" /> Listening
             </p>
           )}
         </div>
-        {live && transcribe && roundMode === "voice" && (
+        {live && transcribe && (
           <p className="max-h-32 overflow-y-auto border-t-2 border-ink/20 p-4 text-lg" aria-live="polite">
             {liveText || <span className="opacity-60">Your words will appear here as you speak...</span>}
           </p>
@@ -444,30 +418,11 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
 
               {phase === "setup" && (
                 <>
-                  <fieldset className="mt-6">
-                    <legend className="mb-2 text-sm font-semibold">How to score it</legend>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <label className={`flex cursor-pointer items-start gap-3 rounded-md border-2 border-paper-ink p-3 ${mode === "voice" ? "bg-paper-ink/10" : ""}`}>
-                        <input type="radio" name="mode" className="mt-1 accent-[#ffc531]" checked={mode === "voice"} onChange={() => setMode("voice")} />
-                        <span>
-                          <span className="flex items-center gap-1.5 font-semibold">
-                            <Mic aria-hidden className="size-4" /> Use my mic
-                          </span>
-                          <span className="text-sm opacity-80">Automatic scorecard. Audio stays on your device.</span>
-                        </span>
-                      </label>
-                      <label className={`flex cursor-pointer items-start gap-3 rounded-md border-2 border-paper-ink p-3 ${mode === "timer" ? "bg-paper-ink/10" : ""}`}>
-                        <input type="radio" name="mode" className="mt-1 accent-[#ffc531]" checked={mode === "timer"} onChange={() => setMode("timer")} />
-                        <span>
-                          <span className="flex items-center gap-1.5 font-semibold">
-                            <Timer aria-hidden className="size-4" /> Timer only
-                          </span>
-                          <span className="text-sm opacity-80">No mic. Rate yourself after.</span>
-                        </span>
-                      </label>
-                    </div>
-                  </fieldset>
-                  {mode === "voice" && canTranscribe && (
+                  <p className="mt-6 flex items-start gap-2 text-sm opacity-85">
+                    <Mic aria-hidden className="mt-0.5 size-4 shrink-0" />
+                    Uses your mic for an automatic scorecard on speaking time, pauses and volume. Audio stays on your device and is never recorded.
+                  </p>
+                  {canTranscribe && (
                     <label className="mt-4 flex cursor-pointer items-start gap-3">
                       <input type="checkbox" className="mt-1 size-4 accent-[#ffc531]" checked={transcribe} onChange={(e) => setTranscribe(e.target.checked)} />
                       <span>
@@ -480,7 +435,7 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
                   )}
                   {(notice || micState === "denied") && (
                     <p role="status" className="mt-4 rounded-md border-2 border-accent p-3 text-sm">
-                      {notice ?? "Mic access is blocked. Allow it in your browser's site settings, or use timer only."}
+                      {notice ?? "Mic access is blocked. Allow it in your browser's site settings to score a round."}
                     </p>
                   )}
                   <button type="button" onClick={begin} className="btn btn-paper mt-6 w-full !bg-accent !text-[#14060a] !border-accent text-xl sm:w-auto">
@@ -501,31 +456,6 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
             </motion.div>
           )}
 
-          {phase === "rate" && (
-            <motion.div key="rate" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              <h2 className="display text-5xl">Time. How did it go?</h2>
-              <p className="mt-2 opacity-85">Rate each from 1 (not really) to 5 (yes, fully).</p>
-              <div className="mt-6 space-y-5">
-                {selfQuestions.map((q, qi) => (
-                  <fieldset key={q}>
-                    <legend className="mb-2 font-semibold">{q}</legend>
-                    <div className="flex gap-2">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <label key={n} className={`grid size-11 cursor-pointer place-items-center rounded-md border-2 border-paper-ink font-bold ${ratings[qi] === n ? "bg-accent text-[#14060a]" : ""}`}>
-                          <input type="radio" data-sound="note" data-step={n - 1} name={`q${qi}`} value={n} className="sr-only" checked={ratings[qi] === n} onChange={() => setRatings((r) => r.map((v, i) => (i === qi ? n : v)))} />
-                          {n}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                ))}
-              </div>
-              <button type="button" disabled={ratings.some((r) => r === 0)} onClick={submitRatings} className="btn btn-paper mt-6">
-                See my scorecard
-              </button>
-            </motion.div>
-          )}
-
           {phase === "result" && result && (
             <motion.div key="result" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} aria-live="polite">
               <div className="flex items-end justify-between gap-4">
@@ -535,6 +465,7 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
                 </div>
                 <CountUp value={result.score} className="display text-8xl text-accent" />
               </div>
+              <RoundReward reward={reward} />
               <ul className="mt-6 space-y-4">
                 {result.parts.map((p, i) => (
                   <li key={p.key}>
@@ -562,9 +493,10 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
                 </details>
               )}
               <p className="mt-4 text-sm opacity-75">
-                A practice guide, measured in your browser. Saved on this device only.{" "}
-                <Link href="/me" className="underline underline-offset-4">
-                  See your attempts
+                A practice guide, measured in your browser.{" "}
+                {reward && reward !== "pending" && reward.saved ? "Saved to your profile." : "Saved on this device."}{" "}
+                <Link href={reward && reward !== "pending" && reward.saved ? "/me" : "/streaks#your-practice"} className="underline underline-offset-4">
+                  {reward && reward !== "pending" && reward.saved ? "See your profile" : "See your streak"}
                 </Link>
               </p>
               <div className="mt-6 flex flex-wrap gap-3">

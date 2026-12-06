@@ -8,5 +8,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Only routes that read the session. Public pages stay static and skip the proxy;
   // Server Actions posted from those pages re-check the user themselves.
-  matcher: ["/me/:path*", "/admin/:path*", "/login", "/signup", "/auth/:path*"],
+  matcher: ["/me/:path*", "/admin/:path*", "/login", "/signup", "/auth/:path*", "/forgot-password", "/reset-password", "/leaderboard", "/verify"],
 };

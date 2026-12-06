@@ -65,6 +65,51 @@ export type Database = {
         }
         Relationships: []
       }
+      badges: {
+        Row: {
+          color: string
+          created_at: string
+          description: string
+          event_id: string | null
+          kind: Database["public"]["Enums"]["badge_kind"]
+          name: string
+          slug: string
+          sort_order: number
+          streak_days: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          created_at?: string
+          description?: string
+          event_id?: string | null
+          kind: Database["public"]["Enums"]["badge_kind"]
+          name: string
+          slug: string
+          sort_order?: number
+          streak_days?: number | null
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          description?: string
+          event_id?: string | null
+          kind?: Database["public"]["Enums"]["badge_kind"]
+          name?: string
+          slug?: string
+          sort_order?: number
+          streak_days?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "badges_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificates: {
         Row: {
           code: string
@@ -367,6 +412,7 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
+          show_on_leaderboard: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -377,6 +423,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
+          show_on_leaderboard?: boolean
           updated_at?: string
         }
         Update: {
@@ -386,6 +433,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          show_on_leaderboard?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -501,6 +549,33 @@ export type Database = {
         }
         Relationships: []
       }
+      user_badges: {
+        Row: {
+          awarded_at: string
+          badge_slug: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          awarded_at?: string
+          badge_slug: string
+          user_id: string
+        }
+        Update: {
+          awarded_at?: string
+          badge_slug?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_badges_badge_slug_fkey"
+            columns: ["badge_slug"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -525,15 +600,32 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      award_badge_by_email: {
+        Args: { p_badge: string; p_email: string }
+        Returns: boolean
+      }
+      award_event_badge: { Args: { p_badge: string }; Returns: number }
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
+      }
+      leaderboard: {
+        Args: { p_limit?: number }
+        Returns: {
+          badges: number
+          college: string
+          display_name: string
+          is_me: boolean
+          rank: number
+          streak: number
+        }[]
       }
       my_streak: { Args: Record<PropertyKey, never>; Returns: number }
       record_activity: {
         Args: { p_kind: Database["public"]["Enums"]["activity_kind"] }
         Returns: {
           certificate_code: string
+          new_badges: string[]
           streak_days: number
         }[]
       }
@@ -580,6 +672,7 @@ export type Database = {
     Enums: {
       activity_kind: "speak" | "event" | "quiz"
       app_role: "member" | "admin"
+      badge_kind: "streak" | "event" | "special"
       circle_tag:
         | "speaking"
         | "wellness"
@@ -724,6 +817,7 @@ export const Constants = {
     Enums: {
       activity_kind: ["speak", "event", "quiz"],
       app_role: ["member", "admin"],
+      badge_kind: ["streak", "event", "special"],
       circle_tag: [
         "speaking",
         "wellness",

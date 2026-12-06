@@ -9,9 +9,8 @@ import { useScrollLock } from "@/components/motion/smooth-scroll";
 
 const extra = [
   { href: "/", label: "Home", hint: "Start from the top" },
-  { href: "/verify", label: "Verify a certificate", hint: "Check a streak certificate ID" },
   { href: "/login", label: "Member sign in", hint: "Your dashboard and streak" },
-  { href: "/me", label: "My dashboard", hint: "Your Speak Booth attempts" },
+  { href: "/me", label: "Your profile", hint: "Badges, certificates and practice" },
   { href: "/privacy", label: "Privacy Policy", hint: "What we collect and why" },
   { href: "/terms", label: "Terms and Conditions", hint: "Rules for using the site" },
 ];

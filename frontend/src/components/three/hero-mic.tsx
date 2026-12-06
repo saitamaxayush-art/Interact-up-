@@ -65,7 +65,7 @@ export function HeroMic({ beam, accent, className }: { beam?: string; accent?: s
           {state === "denied"
             ? "Mic access was blocked. Allow it in your browser's site settings to try this."
             : state === "unsupported"
-              ? "This browser can't share the mic. The Speak Booth has a timer-only mode."
+              ? "This browser can't share the mic. Try the latest Chrome, Edge, Safari or Firefox."
               : on
                 ? "Say something. Your voice stays on this device."
                 : "Optional. The spotlight reacts to how loud you are. Nothing is recorded or played back."}

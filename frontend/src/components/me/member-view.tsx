@@ -3,6 +3,10 @@ import { getMyDashboard } from "@/lib/data/session";
 import { Dashboard } from "./dashboard";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { fullDate } from "@/lib/format";
+import { getBadges } from "@/lib/data";
+import { BadgeShelf } from "@/components/badges/badge-shelf";
+import { StreakBadge } from "@/components/art/stickers";
+import { ProfileForm } from "./profile-form";
 
 const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
@@ -22,30 +26,89 @@ export async function MemberView() {
           <Link href="/login?next=/me" className="font-semibold underline underline-offset-4">
             sign in
           </Link>{" "}
-          to keep your history and streak across devices.
+          to earn badges and certificates, appear on the leaderboard and keep your streak across devices.
         </p>
         <Dashboard />
       </>
     );
   }
 
-  const { user, attempts, streak, certificates, registrations } = me;
+  const { user, attempts, streak, certificates, registrations, badges, profile, rank } = me;
+  const catalog = await getBadges();
+  const name = profile.fullName || user.name;
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
   return (
     <>
-      <div className="mt-4 mb-10 flex flex-wrap items-center justify-between gap-4">
-        <p className="measure text-lg">
-          Signed in as <strong>{user.name}</strong>. Every Speak Booth round you finish while signed in is saved here and counts toward your streak.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          {user.isAdmin && (
-            <Link href="/admin" className="btn btn-paper">
-              Admin
-            </Link>
-          )}
-          <SignOutButton />
+      {/* The member card: who you are and what you have earned at a glance. */}
+      <div className="card relative mt-6 mb-8 overflow-hidden p-6 sm:p-8">
+        <div className="flex flex-wrap items-center gap-6">
+          <span aria-hidden className="display grid size-20 shrink-0 place-items-center rounded-full border-[3px] border-paper-ink bg-paper-ink text-4xl text-paper sm:size-24 sm:text-5xl">
+            {initials || "?"}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="display-soft text-3xl sm:text-4xl">{name}</p>
+            <p className="opacity-80">
+              {profile.college ? `${profile.college} · ` : ""}Member since {dateFmt.format(new Date(profile.joinedAt))}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {user.isAdmin && (
+              <Link href="/admin" className="btn btn-paper">
+                Admin
+              </Link>
+            )}
+            <SignOutButton />
+          </div>
         </div>
+        <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="flex items-center gap-3">
+            <StreakBadge className="w-14 shrink-0" label={`DAY ${streak}`} />
+            <div>
+              <dt className="text-sm font-semibold">Streak</dt>
+              <dd className="display text-4xl tabular-nums">{streak}</dd>
+            </div>
+          </div>
+          <div>
+            <dt className="text-sm font-semibold">Badges</dt>
+            <dd className="display text-4xl tabular-nums">{badges.length}</dd>
+          </div>
+          <div>
+            <dt className="text-sm font-semibold">Certificates</dt>
+            <dd className="display text-4xl tabular-nums">{certificates.length}</dd>
+          </div>
+          <div>
+            <dt className="text-sm font-semibold">Leaderboard</dt>
+            <dd className="display text-4xl tabular-nums">{rank ? `#${rank}` : "–"}</dd>
+            <dd className="text-xs opacity-75">
+              {rank ? (
+                <Link href="/leaderboard" className="underline underline-offset-2">
+                  See the board
+                </Link>
+              ) : profile.showOnLeaderboard ? (
+                "Earn a badge to join"
+              ) : (
+                "Hidden by you"
+              )}
+            </dd>
+          </div>
+        </dl>
       </div>
 
+      <section aria-labelledby="badges-h" className="card mb-8 p-6 sm:p-8">
+        <h2 id="badges-h" className="display text-4xl sm:text-5xl">
+          Your badges
+        </h2>
+        <p className="mt-2 opacity-85">Streak badges are earned automatically. They stay yours even if a streak breaks.</p>
+        <div className="mt-6">
+          <BadgeShelf catalog={catalog} earned={badges} />
+        </div>
+      </section>
+
+      <h2 className="display mb-4 text-4xl sm:text-5xl">Your practice</h2>
       <Dashboard saved={attempts} savedStreak={streak} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -103,7 +166,24 @@ export async function MemberView() {
           )}
         </div>
       </div>
+      <Settings profile={profile} />
     </>
+  );
+}
+
+function Settings({ profile }: { profile: { fullName: string; college: string; showOnLeaderboard: boolean } }) {
+  return (
+    <details className="card mt-6 p-6">
+      <summary className="display-soft cursor-pointer text-2xl">Edit profile</summary>
+      <div className="mt-5">
+        <ProfileForm {...profile} />
+      </div>
+      <p className="mt-6 border-t-2 border-dotted border-current/30 pt-4">
+        <Link href="/reset-password" className="font-semibold underline underline-offset-4">
+          Change your password
+        </Link>
+      </p>
+    </details>
   );
 }
 

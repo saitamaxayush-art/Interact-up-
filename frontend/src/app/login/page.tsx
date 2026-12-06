@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PageShell } from "@/components/shell/page-shell";
 import { SignInForm } from "@/components/auth/sign-in-form";
+import { ResendConfirmationForm } from "@/components/auth/account-forms";
+import { SignedInRedirect } from "@/components/auth/signed-in-redirect";
 import { NameBadge } from "@/components/art/stickers";
 import { Draggable } from "@/components/motion/primitives";
 
@@ -13,8 +15,19 @@ export const metadata: Metadata = {
 
 /** Reads ?next= at request time so the static shell still prerenders. */
 async function FormWithNext({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
-  const { next } = await searchParams;
-  return <SignInForm next={typeof next === "string" ? next : undefined} />;
+  const { next, error } = await searchParams;
+  const to = typeof next === "string" ? next : undefined;
+  return (
+    <>
+      <SignedInRedirect to={to} />
+      {error === "link" && (
+        <p role="alert" className="mb-4 rounded-md border-2 border-[#b3001b] bg-[#b3001b]/10 p-3 font-semibold text-[#8a0015]">
+          That link has expired or was already used. Sign in, ask for a new reset link, or resend your confirmation email below.
+        </p>
+      )}
+      <SignInForm next={to} />
+    </>
+  );
 }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -40,9 +53,17 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
               <NameBadge label="Member" bg="#1b1714" />
             </Draggable>
           </div>
-          <Suspense fallback={<SignInForm />}>
-            <FormWithNext searchParams={searchParams} />
-          </Suspense>
+          <div>
+            <Suspense fallback={<SignInForm />}>
+              <FormWithNext searchParams={searchParams} />
+            </Suspense>
+            <details className="mt-6">
+              <summary className="cursor-pointer font-semibold underline underline-offset-4">Didn&apos;t get your confirmation email?</summary>
+              <div className="mt-4">
+                <ResendConfirmationForm />
+              </div>
+            </details>
+          </div>
         </div>
       </section>
     </PageShell>

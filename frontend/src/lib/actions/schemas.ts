@@ -3,13 +3,23 @@
 import { z } from "zod";
 
 const name = z.string().trim().min(2, "Enter your full name").max(80, "Keep it under 80 characters");
-const email = z.email("Enter an email address like name@college.edu").max(120);
+const email = z.string().trim().toLowerCase().pipe(z.email("Enter an email address like name@college.edu").max(120));
 
-export const signUpSchema = z.object({
-  name,
-  email,
-  password: z.string().min(8, "Use at least 8 characters").max(72, "Keep it under 72 characters"),
-});
+const newPassword = z
+  .string()
+  .min(8, "Use at least 8 characters")
+  .max(72, "Keep it under 72 characters")
+  .refine((v) => /[a-zA-Z]/.test(v) && /\d/.test(v), "Mix letters and at least one number");
+
+export const signUpSchema = z
+  .object({ name, email, password: newPassword, confirmPassword: z.string() })
+  .refine((v) => v.password === v.confirmPassword, { path: ["confirmPassword"], message: "The two passwords don't match" });
+
+export const emailOnlySchema = z.object({ email });
+
+export const newPasswordSchema = z
+  .object({ password: newPassword, confirmPassword: z.string() })
+  .refine((v) => v.password === v.confirmPassword, { path: ["confirmPassword"], message: "The two passwords don't match" });
 
 // Browser-measured ratios: clamp rather than reject small float drift.
 const unit = z.number().transform((v) => Math.min(1, Math.max(0, v)));
@@ -96,6 +106,39 @@ export const announcementSchema = z.object({
     .optional()
     .transform((v) => v === "on"),
   sample: z
+    .string()
+    .optional()
+    .transform((v) => v === "on"),
+});
+
+const hex = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, "Pick a colour");
+
+export const badgeSchema = z.object({
+  id: z.string().optional().default(""),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(60)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase letters, numbers and single dashes"),
+  name: z.string().trim().min(2, "Give the badge a name").max(60),
+  description: z.string().trim().max(300).optional().default(""),
+  kind: z.enum(["event", "special"], { error: "Choose a kind" }),
+  eventId: z.union([z.uuid(), z.literal("")]).optional().default(""),
+  color: hex,
+});
+
+export const awardEmailSchema = z.object({
+  badge: z.string().trim().min(1, "Choose a badge"),
+  email: z.string().trim().pipe(z.email("Enter the member's email").max(120)),
+});
+
+export const awardEventSchema = z.object({ badge: z.string().trim().min(1, "Choose a badge") });
+
+export const profileSchema = z.object({
+  fullName: z.string().trim().min(2, "Enter your name").max(80),
+  college: z.string().trim().max(120).optional().default(""),
+  showOnLeaderboard: z
     .string()
     .optional()
     .transform((v) => v === "on"),

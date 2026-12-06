@@ -17,6 +17,8 @@ export const nav: NavItem[] = [
   { href: "/circles", label: "Find your circle", hint: "Five questions, one match", palette: "circles", group: "do" },
   { href: "/events", label: "Events", hint: "Debates, mixers, campus days", palette: "events", group: "do" },
   { href: "/streaks", label: "Streaks", hint: "Show up daily, earn a certificate", palette: "streaks", group: "do" },
+  { href: "/leaderboard", label: "Leaderboard", hint: "Who has the most badges", palette: "streaks", group: "do" },
+  { href: "/verify", label: "Your certificates", hint: "See yours, or check anyone's ID", palette: "paper", group: "do" },
   { href: "/launch", label: "Startup Launch", hint: "Pitch, test, find a co-founder", palette: "launch", group: "do" },
   { href: "/impact", label: "Impact", hint: "What InteractUp has done so far", palette: "impact", group: "about" },
 ];

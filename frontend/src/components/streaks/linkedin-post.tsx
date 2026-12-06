@@ -1,18 +1,24 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Share2 } from "lucide-react";
 import { play } from "@/lib/sound";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { RubberStamp } from "@/components/art/props";
 
-/** Writes a LinkedIn post from your streak details. Nothing is posted; you copy and share it yourself. */
-export function LinkedInPost() {
+// Shared posts always link to the public site, even when the page is opened locally.
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://interactup-redesign-ten.vercel.app").replace(/\/$/, "");
+
+/**
+ * Writes a LinkedIn post from your certificate details. Nothing is posted for you: copy the text,
+ * or open LinkedIn with the post already filled in and publish it yourself.
+ */
+export function LinkedInPost({ initialName = "", initialDays = 21, initialCode = "" }: { initialName?: string; initialDays?: number; initialCode?: string }) {
   const id = useId();
-  const [name, setName] = useState("");
-  const [days, setDays] = useState(21);
+  const [name, setName] = useState(initialName);
+  const [days, setDays] = useState(initialDays);
   const [learned, setLearned] = useState("");
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(initialCode);
   const [copied, setCopied] = useState(false);
   const reduce = useReducedMotion();
 
@@ -24,7 +30,10 @@ export function LinkedInPost() {
       "",
       "Every day I took a surprise topic and spoke for 30 seconds. Some days were rough. I kept going anyway.",
     ];
-    if (code.trim()) lines.push("", `Certificate ID: ${code.trim().toUpperCase()} (verify it on the InteractUp site)`);
+    if (code.trim()) {
+      const clean = code.trim().toUpperCase();
+      lines.push("", `Certificate ID: ${clean}`, `Verify it: ${SITE}/verify/${encodeURIComponent(clean)}`);
+    }
     lines.push("", "If stage fear is holding you back, start small. You don't have to be great to start.", "", "#PublicSpeaking #InteractUp #StudentLeadership");
     if (name.trim()) lines.push("", `- ${name.trim()}`);
     return lines.join("\n");
@@ -99,7 +108,7 @@ export function LinkedInPost() {
             </span>
             <span>
               <span className="block font-semibold">{name.trim() || "Your name"}</span>
-              <span className="block text-sm opacity-80">Draft. Nothing is posted for you.</span>
+              <span className="block text-sm opacity-80">Draft. You publish it yourself on LinkedIn.</span>
             </span>
           </div>
           <pre className="max-h-[28rem] overflow-auto p-5 font-sans text-base leading-7 whitespace-pre-wrap" aria-live="polite" tabIndex={0} aria-label="Post preview">
@@ -107,10 +116,22 @@ export function LinkedInPost() {
           </pre>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-paper-ink/20 p-5">
             <p className="text-sm font-semibold tabular-nums">{post.length.toLocaleString("en-IN")} characters</p>
-            <button type="button" onClick={copy} className="btn btn-paper">
-              {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
-              {copied ? "Copied to clipboard" : "Copy post text"}
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" onClick={copy} className="btn btn-ghost !border-paper-ink !text-paper-ink">
+                {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+                {copied ? "Copied" : "Copy text"}
+              </button>
+              <a
+                href={`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(post)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => void navigator.clipboard?.writeText(post).catch(() => {})}
+                className="btn btn-paper !bg-[#0a66c2] !text-white !border-[#0a66c2]"
+              >
+                <Share2 aria-hidden className="size-4" />
+                Share on LinkedIn
+              </a>
+            </div>
           </div>
           <AnimatePresence>
             {copied && (

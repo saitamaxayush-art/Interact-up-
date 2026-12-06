@@ -12,8 +12,8 @@ function routeInfo(path: string) {
   const match = nav.find((n) => path === n.href || path.startsWith(`${n.href}/`));
   if (match) return { label: match.label, line: match.hint, ...paletteSwatch[match.palette] };
   if (path === "/") return { label: "InteractUp", line: "Back to the top", ...paletteSwatch.home };
-  if (path.startsWith("/verify")) return { label: "Verify", line: "Check a certificate", ...paletteSwatch.paper };
-  if (path === "/me") return { label: "Your practice", line: "Scores and streak", ...paletteSwatch.streaks };
+  if (path.startsWith("/verify")) return { label: "Certificates", line: "Yours, and checking any ID", ...paletteSwatch.paper };
+  if (path === "/me") return { label: "Your profile", line: "Badges, streak and scores", ...paletteSwatch.streaks };
   return { label: "InteractUp", line: "One moment", ...paletteSwatch.paper };
 }
 

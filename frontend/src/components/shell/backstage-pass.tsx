@@ -197,11 +197,8 @@ export function BackstagePass() {
                   </div>
                 ))}
                 <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm">
-                  <Link href="/login" className="font-semibold underline underline-offset-4">
-                    Member sign in
-                  </Link>
-                  <Link href="/verify" className="underline underline-offset-4">
-                    Verify a certificate
+                  <Link href="/me" className="font-semibold underline underline-offset-4">
+                    Your profile and sign in
                   </Link>
                 </div>
               </nav>

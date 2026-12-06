@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getAdminData } from "@/lib/data/session";
 import { StatusForm } from "./status-form";
-import { AnnouncementForm, EventForm } from "./admin-forms";
+import { AnnouncementForm, AwardEmailForm, AwardEventForm, BadgeForm, EventForm } from "./admin-forms";
+import { BadgeMark } from "@/components/badges/badge-mark";
 
 const tz = "Asia/Kolkata";
 const when = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz });
@@ -65,7 +66,9 @@ const cell = "py-3 pr-4";
 
 /** Admin console. requireAdmin (inside getAdminData) redirects guests and 404s members. Render inside <Suspense>. */
 export async function AdminView() {
-  const { inquiries, pitches, registrations, events, announcements } = await getAdminData();
+  const { inquiries, pitches, registrations, events, announcements, badges } = await getAdminData();
+  const eventOptions = events.map((e) => ({ id: e.id, title: e.title }));
+  const eventTitle = new Map(events.map((e) => [e.id, e.title]));
 
   return (
     <div className="grid gap-8">
@@ -76,6 +79,7 @@ export async function AdminView() {
           ["registrations", "Registrations"],
           ["events", "Events"],
           ["announcements", "Announcements"],
+          ["badges", "Badges"],
         ].map(([id, label]) => (
           <a key={id} href={`#${id}`} className="btn btn-ghost">
             {label}
@@ -238,6 +242,50 @@ export async function AdminView() {
             </tr>
           ))}
         </Table>
+      </Section>
+
+      <Section id="badges" title="Badges" count={badges.length}>
+        <p className="mb-4 max-w-3xl">
+          Streak badges are awarded automatically. Create an event badge, link it to an event, then award it to every member who registered with an account, or to one member by email.
+        </p>
+        <details className="mb-6 rounded-md border-2 border-current p-4">
+          <summary className="cursor-pointer font-semibold">Create a badge</summary>
+          <div className="mt-4">
+            <BadgeForm events={eventOptions} />
+          </div>
+        </details>
+        <ul className="grid gap-4">
+          {badges.map((b) => (
+            <li key={b.slug} className="grid gap-4 rounded-md border-2 border-current/40 p-4 sm:grid-cols-[72px_1fr_auto] sm:items-start">
+              <BadgeMark badge={b} className="w-16" />
+              <div>
+                <p className="font-semibold">
+                  {b.name} <span className="text-sm font-normal opacity-70">({b.slug})</span>
+                </p>
+                <p className="text-sm opacity-80">
+                  {b.kind === "streak" ? `Automatic at a ${b.streakDays}-day streak` : b.eventId ? `For ${eventTitle.get(b.eventId) ?? "an event"}` : "Special badge"} · held by {b.holders}{" "}
+                  {b.holders === 1 ? "member" : "members"}
+                </p>
+                {b.description && <p className="mt-1 text-sm">{b.description}</p>}
+              </div>
+              {b.kind !== "streak" && (
+                <div className="grid gap-4 sm:min-w-[300px]">
+                  {b.eventId && <AwardEventForm badge={b.slug} />}
+                  <AwardEmailForm badge={b.slug} />
+                  <details>
+                    <summary className="cursor-pointer text-sm font-semibold underline underline-offset-2">Edit</summary>
+                    <div className="mt-4 min-w-[min(80vw,520px)]">
+                      <BadgeForm
+                        events={eventOptions}
+                        initial={{ id: b.slug, name: b.name, slug: b.slug, kind: b.kind, eventId: b.eventId ?? "", color: b.color, description: b.description }}
+                      />
+                    </div>
+                  </details>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
       </Section>
     </div>
   );

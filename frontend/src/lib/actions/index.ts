@@ -10,9 +10,16 @@ import { fieldErrors, inquirySchema, pitchSchema, rsvpSchema, signInSchema } fro
 import { createClient, type ServerSupabase } from "@/lib/supabase/server";
 import { TAGS } from "@/lib/data/tags";
 import type { FormState, Result } from "@/lib/types";
+import { toBadge, type Badge } from "@/lib/badges";
 import {
   announcementSchema,
+  awardEmailSchema,
+  awardEventSchema,
+  badgeSchema,
+  emailOnlySchema,
   eventSchema,
+  newPasswordSchema,
+  profileSchema,
   quizResultSchema,
   reviewStatusSchema,
   signUpSchema,
@@ -168,6 +175,15 @@ export async function registerForEvent(_prev: FormState, formData: FormData): Pr
 
 const ACCOUNTS_OFF = "Member accounts are switched off on this copy of the site. Try the Speak Booth as a guest.";
 
+/** Where email links should land: the configured public site, else the address this request came to. */
+async function siteOrigin() {
+  const h = await headers();
+  const fromRequest = h.get("origin") || (h.get("host") ? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}` : "");
+  // Local testing keeps links on localhost even when the public URL is configured.
+  if (fromRequest.startsWith("http://localhost") || fromRequest.startsWith("http://127.0.0.1")) return fromRequest;
+  return process.env.NEXT_PUBLIC_SITE_URL || fromRequest;
+}
+
 function safeNext(value: string | undefined) {
   return value && value.startsWith("/") && !value.startsWith("//") ? value : "/me";
 }
@@ -185,7 +201,12 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   }
   const { error } = await supabase.auth.signInWithPassword({ email: parsed.data.email, password: parsed.data.password });
   if (error) {
-    const msg = error.code === "email_not_confirmed" ? "Confirm your email first, then sign in." : "That email and password do not match.";
+    const msg =
+      error.code === "email_not_confirmed"
+        ? "Confirm your email first. Use the link we sent you, or resend it below."
+        : error.code === "over_request_rate_limit"
+          ? SLOW_DOWN
+          : "That email and password do not match.";
     return { ok: false, error: msg, values: keep(raw) };
   }
   redirect(safeNext(raw.next));
@@ -203,8 +224,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   if (!(await underLimit(supabase, await clientKey("signup"), 5, 3600))) {
     return { ok: false, error: SLOW_DOWN, values: keep(raw) };
   }
-  const h = await headers();
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || h.get("origin") || "";
+  const origin = await siteOrigin();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -219,13 +239,79 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
         ? "An account with this email already exists. Sign in instead."
         : error.code === "weak_password"
           ? "Pick a stronger password: longer, and not a common one."
-          : "We could not create your account just now. Please try again.";
+          : error.code === "over_email_send_rate_limit"
+            ? "Too many emails have gone out in the last hour. Please try again a little later."
+            : "We could not create your account just now. Please try again.";
     return { ok: false, error: msg, values: keep(raw) };
+  }
+  // Supabase returns a user with no identities when the email is already registered and confirmed.
+  if (data.user && data.user.identities?.length === 0) {
+    return { ok: false, error: "An account with this email already exists. Sign in instead.", values: keep(raw) };
   }
   if (!data.session) {
     return { ok: true, data: { message: `Almost there. Check ${parsed.data.email} for a link to confirm your account.` } };
   }
   redirect("/me");
+}
+
+/** Sends a password reset link. Always answers the same way so it never reveals who has an account. */
+export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (isBot(formData)) return { ok: true, data: { message: "Thanks." } };
+  const raw = entries(formData);
+  const parsed = emailOnlySchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "Enter your email.", fields: fieldErrors(parsed.error), values: raw };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: ACCOUNTS_OFF, values: raw };
+  if (!(await underLimit(supabase, await clientKey("reset"), 5, 3600))) return { ok: false, error: SLOW_DOWN, values: raw };
+  const origin = await siteOrigin();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${origin}/auth/callback?next=/reset-password`,
+  });
+  if (error?.code === "over_email_send_rate_limit") return { ok: false, error: "Too many emails have gone out in the last hour. Please try again later.", values: raw };
+  return { ok: true, data: { message: `If ${parsed.data.email} has an account, a reset link is on its way. It works once and expires in an hour.` } };
+}
+
+/** Sends the sign-up confirmation email again. */
+export async function resendConfirmation(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (isBot(formData)) return { ok: true, data: { message: "Thanks." } };
+  const raw = entries(formData);
+  const parsed = emailOnlySchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "Enter your email.", fields: fieldErrors(parsed.error), values: raw };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: ACCOUNTS_OFF, values: raw };
+  if (!(await underLimit(supabase, await clientKey("resend"), 5, 3600))) return { ok: false, error: SLOW_DOWN, values: raw };
+  const origin = await siteOrigin();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: { emailRedirectTo: `${origin}/auth/callback?next=/me` },
+  });
+  if (error?.code === "over_email_send_rate_limit") return { ok: false, error: "Too many emails have gone out in the last hour. Please try again later.", values: raw };
+  return { ok: true, data: { message: `If ${parsed.data.email} is waiting for confirmation, a new link is on its way.` } };
+}
+
+/** Sets a new password for the signed-in member: after a reset link, or from their profile. */
+export async function updatePassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = entries(formData);
+  const parsed = newPasswordSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "Some fields need a fix.", fields: fieldErrors(parsed.error) };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: ACCOUNTS_OFF };
+  const uid = await signedInUserId(supabase);
+  if (!uid) return { ok: false, error: "This reset link has expired. Ask for a new one." };
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    const msg =
+      error.code === "same_password"
+        ? "That is your current password. Pick a new one."
+        : error.code === "weak_password"
+          ? "Pick a stronger password: longer, and not a common one."
+          : error.code === "reauthentication_needed"
+            ? "For safety, sign in again and then change your password."
+            : TRY_AGAIN;
+    return { ok: false, error: msg };
+  }
+  return { ok: true, data: { message: "Password changed. You're signed in." } };
 }
 
 export async function signOut(): Promise<void> {
@@ -236,10 +322,22 @@ export async function signOut(): Promise<void> {
 
 // Member saves ---------------------------------------------------------------------
 
-export type SaveResult = Result<{ saved: boolean; streakDays: number | null; certificateCode: string | null }>;
+export type SaveResult = Result<{ saved: boolean; streakDays: number | null; certificateCode: string | null; newBadges: Badge[] }>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const GUEST: SaveResult = { ok: true, data: { saved: false, streakDays: null, certificateCode: null } };
+const GUEST: SaveResult = { ok: true, data: { saved: false, streakDays: null, certificateCode: null, newBadges: [] } };
+
+/** Turns record_activity's answer into what the page shows: the streak, a new certificate and new badges. */
+async function rewards(supabase: ServerSupabase, act: { streak_days: number; certificate_code: string | null; new_badges: string[] | null }[] | null): Promise<SaveResult> {
+  const row = act?.[0];
+  const slugs = row?.new_badges ?? [];
+  let newBadges: Badge[] = [];
+  if (slugs.length) {
+    const { data } = await supabase.from("badges").select("*").in("slug", slugs).order("sort_order");
+    newBadges = (data ?? []).map(toBadge);
+  }
+  return { ok: true, data: { saved: true, streakDays: row?.streak_days ?? null, certificateCode: row?.certificate_code ?? null, newBadges } };
+}
 
 /** Saves a Speak Booth round for a signed-in member and counts today toward the streak. Guests get saved: false. */
 export async function saveSpeakAttempt(input: unknown): Promise<SaveResult> {
@@ -262,8 +360,7 @@ export async function saveSpeakAttempt(input: unknown): Promise<SaveResult> {
   });
   if (error) return { ok: false, error: TRY_AGAIN };
   const { data: act } = await supabase.rpc("record_activity", { p_kind: "speak" });
-  const row = act?.[0];
-  return { ok: true, data: { saved: true, streakDays: row?.streak_days ?? null, certificateCode: row?.certificate_code ?? null } };
+  return rewards(supabase, act);
 }
 
 /** Saves a circle quiz result for a signed-in member. Guests get saved: false. */
@@ -285,8 +382,25 @@ export async function saveQuizResult(input: unknown): Promise<SaveResult> {
   const { error } = await supabase.from("quiz_results").insert({ user_id: uid, answers: parsed.data.answers, matched_circle_ids: ids });
   if (error) return { ok: false, error: TRY_AGAIN };
   const { data: act } = await supabase.rpc("record_activity", { p_kind: "quiz" });
-  const row = act?.[0];
-  return { ok: true, data: { saved: true, streakDays: row?.streak_days ?? null, certificateCode: row?.certificate_code ?? null } };
+  return rewards(supabase, act);
+}
+
+/** A member updates their name, college and whether they appear on the leaderboard. */
+export async function updateProfile(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = entries(formData);
+  const parsed = profileSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "Some fields need a fix.", fields: fieldErrors(parsed.error), values: raw };
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: TRY_AGAIN, values: raw };
+  const uid = await signedInUserId(supabase);
+  if (!uid) return { ok: false, error: "Sign in again to save your profile.", values: raw };
+  const { fullName, college, showOnLeaderboard } = parsed.data;
+  const { error } = await supabase
+    .from("profiles")
+    .update({ full_name: fullName, college: college || null, show_on_leaderboard: showOnLeaderboard })
+    .eq("id", uid);
+  if (error) return { ok: false, error: TRY_AGAIN, values: raw };
+  return { ok: true, data: { message: "Profile saved." } };
 }
 
 // Admin ---------------------------------------------------------------------------
@@ -372,4 +486,50 @@ export async function saveAnnouncement(_prev: FormState, formData: FormData): Pr
   if (error) return { ok: false, error: TRY_AGAIN, values: raw };
   updateTag(TAGS.announcements);
   return { ok: true, data: { message: id ? `Saved "${title}".` : `Created "${title}".` } };
+}
+
+/** Creates or edits an event or special badge. Streak badges are fixed by the ladder. */
+export async function saveBadge(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = entries(formData);
+  const parsed = badgeSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "Some fields need a fix.", fields: fieldErrors(parsed.error), values: raw };
+  const supabase = await adminClient();
+  if (!supabase) return { ok: false, error: NOT_ALLOWED, values: raw };
+  const { id, slug, name, description, kind, eventId, color } = parsed.data;
+  const row = { slug, name, description, kind, color, event_id: eventId || null, streak_days: null };
+  const { error } = id ? await supabase.from("badges").update(row).eq("slug", id).neq("kind", "streak") : await supabase.from("badges").insert(row);
+  if (error) {
+    const dup = error.code === "23505";
+    const msg = dup ? "Another badge already uses that slug." : TRY_AGAIN;
+    return { ok: false, error: msg, fields: dup ? { slug: msg } : undefined, values: raw };
+  }
+  updateTag(TAGS.badges);
+  return { ok: true, data: { message: id ? `Saved "${name}".` : `Created "${name}".` } };
+}
+
+/** Gives a badge to every signed-in member registered for the badge's event. */
+export async function awardEventBadge(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = awardEventSchema.safeParse(entries(formData));
+  if (!parsed.success) return { ok: false, error: "Choose a badge." };
+  const supabase = await adminClient();
+  if (!supabase) return { ok: false, error: NOT_ALLOWED };
+  const { data, error } = await supabase.rpc("award_event_badge", { p_badge: parsed.data.badge });
+  if (error) return { ok: false, error: error.message.includes("no event") ? "Link this badge to an event first." : TRY_AGAIN };
+  const n = data ?? 0;
+  return { ok: true, data: { message: n === 0 ? "No new members to award. Guests who registered without an account can't receive badges." : `Awarded to ${n} ${n === 1 ? "member" : "members"}.` } };
+}
+
+/** Gives a badge to one member by the email they signed up with. */
+export async function awardBadgeByEmail(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = entries(formData);
+  const parsed = awardEmailSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "Some fields need a fix.", fields: fieldErrors(parsed.error), values: raw };
+  const supabase = await adminClient();
+  if (!supabase) return { ok: false, error: NOT_ALLOWED, values: raw };
+  const { data, error } = await supabase.rpc("award_badge_by_email", { p_badge: parsed.data.badge, p_email: parsed.data.email });
+  if (error) {
+    const msg = error.message.includes("no member") ? "No member has signed up with that email." : TRY_AGAIN;
+    return { ok: false, error: msg, fields: { email: msg }, values: raw };
+  }
+  return { ok: true, data: { message: data ? "Badge awarded." : "That member already has this badge." } };
 }

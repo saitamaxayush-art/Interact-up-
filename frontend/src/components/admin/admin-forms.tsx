@@ -1,11 +1,11 @@
 "use client";
 
 import { useActionState, useId } from "react";
-import { saveAnnouncement, saveEvent } from "@/lib/actions";
+import { awardBadgeByEmail, awardEventBadge, saveAnnouncement, saveBadge, saveEvent } from "@/lib/actions";
 import type { FormState } from "@/lib/types";
 
 type Field =
-  | { name: string; label: string; type: "text" | "number" | "datetime-local"; hint?: string; required?: boolean }
+  | { name: string; label: string; type: "text" | "number" | "datetime-local" | "color" | "email"; hint?: string; required?: boolean }
   | { name: string; label: string; type: "textarea"; hint?: string; rows?: number; required?: boolean }
   | { name: string; label: string; type: "select"; options: { value: string; label: string }[]; required?: boolean }
   | { name: string; label: string; type: "checkbox"; hint?: string };
@@ -71,7 +71,7 @@ function AdminForm({
                   ))}
                 </select>
               ) : (
-                <input {...common} type={f.type} min={f.type === "number" ? 1 : undefined} />
+                <input {...common} type={f.type} min={f.type === "number" ? 1 : undefined} className={f.type === "color" ? "field-input h-12 cursor-pointer p-1" : "field-input"} />
               )}
               {"hint" in f && f.hint && <p className="mt-1 text-sm opacity-75">{f.hint}</p>}
               {err && (
@@ -164,5 +164,70 @@ export function AnnouncementForm({ initial }: { initial?: Values }) {
       initial={initial ?? { published: "on" }}
       submitLabel={initial?.id ? "Save announcement" : "Post announcement"}
     />
+  );
+}
+
+export function BadgeForm({ initial, events }: { initial?: Values; events: { id: string; title: string }[] }) {
+  const fields: Field[] = [
+    { name: "name", label: "Badge name", type: "text", required: true, hint: "Short, like Debate Winner. The first two words go on the sticker." },
+    { name: "slug", label: "Slug", type: "text", required: true, hint: "Lowercase with dashes, like debate-winner-dec-2026." },
+    {
+      name: "kind",
+      label: "Kind",
+      type: "select",
+      options: [
+        { value: "event", label: "Event badge" },
+        { value: "special", label: "Special badge" },
+      ],
+    },
+    {
+      name: "eventId",
+      label: "Event",
+      type: "select",
+      options: [{ value: "", label: "No event" }, ...events.map((e) => ({ value: e.id, label: e.title }))],
+    },
+    { name: "color", label: "Colour", type: "color", required: true },
+    { name: "description", label: "What it is for", type: "textarea", rows: 2 },
+  ];
+  return <AdminForm action={saveBadge} fields={fields} initial={initial ?? { kind: "event", color: "#1f5fd6" }} submitLabel={initial?.id ? "Save badge" : "Create badge"} />;
+}
+
+function Award({ action, children, label }: { action: (prev: FormState, formData: FormData) => Promise<FormState>; children: React.ReactNode; label: string }) {
+  const [state, formAction, pending] = useActionState(action, null);
+  return (
+    <form action={formAction} className="grid gap-2">
+      {children}
+      <div>
+        <button type="submit" className="btn btn-ghost !py-2 text-sm" disabled={pending} aria-disabled={pending}>
+          {pending ? "Awarding..." : label}
+        </button>
+      </div>
+      {state && (
+        <p role={state.ok ? "status" : "alert"} className={`text-sm font-semibold ${state.ok ? "" : "text-[#8a0015]"}`}>
+          {state.ok ? state.data.message : state.error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+export function AwardEventForm({ badge }: { badge: string }) {
+  return (
+    <Award action={awardEventBadge} label="Award to everyone registered">
+      <input type="hidden" name="badge" value={badge} />
+    </Award>
+  );
+}
+
+export function AwardEmailForm({ badge }: { badge: string }) {
+  const id = useId();
+  return (
+    <Award action={awardBadgeByEmail} label="Award to this member">
+      <input type="hidden" name="badge" value={badge} />
+      <label htmlFor={id} className="sr-only">
+        Member email
+      </label>
+      <input id={id} name="email" type="email" required placeholder="member@email.com" className="field-input !py-2 text-sm" />
+    </Award>
   );
 }

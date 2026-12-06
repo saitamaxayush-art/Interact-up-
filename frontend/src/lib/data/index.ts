@@ -13,6 +13,7 @@ import {
 } from "./fixtures";
 import { createPublicClient } from "@/lib/supabase/server";
 import { TAGS } from "./tags";
+import { streakBadgeFallback, toBadge, type Badge } from "@/lib/badges";
 import { toAnnouncement, toCertificate, toCircle, toEvent, toImpactStat, toSpeakPrompt } from "./mappers";
 import type {
   Announcement,
@@ -142,6 +143,22 @@ export async function getImpactStats(): Promise<ImpactStat[]> {
 export async function getStudentPrograms(): Promise<Program[]> {
   // Programme copy is editorial and lives in the codebase.
   return studentPrograms;
+}
+
+/** The badge catalog: the streak ladder plus any event and special badges admins have made. */
+export async function getBadges(): Promise<Badge[]> {
+  "use cache";
+  cacheTag(TAGS.badges);
+  const db = createPublicClient();
+  const rows = db
+    ? await attempt("badges", async () => {
+        const { data, error } = await db.from("badges").select("*").order("kind").order("sort_order");
+        if (error) throw error;
+        return data;
+      })
+    : null;
+  life(rows !== null);
+  return rows ? rows.map(toBadge) : streakBadgeFallback;
 }
 
 /** Public certificate lookup: returns only what a verifier needs to see. */

@@ -34,6 +34,7 @@ Applied in order to the project with the Supabase MCP and kept in `supabase/migr
 | `20261204000200_functions.sql` | Helpers, triggers, rate limit, form submit, registration, activity and streak, certificate and verify functions, grants |
 | `20261204000300_rls.sql` | RLS on every table and all policies |
 | `20261204000400_api_wrappers.sql` | Moves every `security definer` body into `private` and exposes thin `security invoker` wrappers in `public` (clears the security advisor) |
+| `20261206000100_badges.sql` | Badge catalog (`badges`) and awards (`user_badges`), streak badges at 3, 7, 14, 21, 45 and 90 days awarded by `record_activity` (which now also returns `new_badges`), `leaderboard()`, admin `award_event_badge()` and `award_badge_by_email()`, and `profiles.show_on_leaderboard` |
 
 `supabase/seed.sql` loads circles, events, announcements, prompts, impact stats and the demo
 certificate `IU-DEMO-0001` from the fixtures. It is idempotent. Seeded events and announcements keep
