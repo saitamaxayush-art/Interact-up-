@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /** Lines print onto the page left to right, like a press roller passing over newsprint. */
 export function PressLines({ lines, className, as = "h1" }: { lines: string[]; className?: string; as?: "h1" | "h2" }) {
@@ -14,10 +15,10 @@ export function PressLines({ lines, className, as = "h1" }: { lines: string[]; c
           key={i}
           aria-hidden
           className="block"
-          initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
+          initial={{ clipPath: "inset(0 100% 0 0)" }}
           whileInView={{ clipPath: "inset(0 0% 0 0)" }}
           viewport={{ once: true }}
-          transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1], delay: (as === "h1" ? 1 : 0) + i * 0.18 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.9, ease: [0.65, 0, 0.35, 1], delay: (as === "h1" ? 1 : 0) + i * 0.18 }}
         >
           {l}
         </motion.span>

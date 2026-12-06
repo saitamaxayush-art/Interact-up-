@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 
 // Deterministic jitter so server and client render the same tilt per letter.
@@ -101,9 +102,9 @@ export function KineticTitle({ lines, className, lineClassName, as = "h1", delay
               <motion.span
                 key={ci}
                 className="inline-block will-change-transform"
-                initial={reduce ? false : { y: "70%", opacity: 0, rotate: rot * 4 }}
+                initial={{ y: "70%", opacity: 0, rotate: rot * 4 }}
                 animate={play ? { y: "0%", opacity: 1, rotate: rot } : undefined}
-                transition={{ type: "spring", stiffness: 260, damping: 16, delay: delay + i * 0.03 }}
+                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 16, delay: delay + i * 0.03 }}
               >
                 <span data-letter className="inline-block transition-transform duration-300 ease-out">
                   {ch}

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useRef } from "react";
 import { ZigzagEdge } from "@/components/art/props";
 
@@ -19,13 +20,13 @@ function Slot({ o, i }: { o: Offer; i: number }) {
       {/* the slot the slip prints out of */}
       <div aria-hidden className="relative z-10 flex h-7 items-center justify-between rounded-md bg-ink px-3 shadow-[inset_0_-5px_0_rgba(0,0,0,0.5)]">
         <span className="h-1.5 w-2/3 rounded-sm bg-black/60" />
-        <motion.svg viewBox="0 0 10 10" className="size-2.5" style={reduce ? undefined : { opacity: led }}>
+        <motion.svg viewBox="0 0 10 10" className="size-2.5" style={{ opacity: reduce ? 1 : led }}>
           <circle cx="5" cy="5" r="5" fill="#ffe14d" />
         </motion.svg>
       </div>
       <div className="-mt-3 overflow-hidden px-3 pt-3 pb-8">
         <motion.article
-          style={reduce ? undefined : { y, rotate }}
+          style={{ y: reduce ? "0%" : y, rotate: reduce ? 0 : rotate }}
           className="origin-top drop-shadow-[6px_8px_0_rgba(36,6,0,0.3)] transition-transform duration-300 group-hover:translate-y-2"
         >
           <div className="bg-paper p-6 text-paper-ink">

@@ -1,12 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import Link from "next/link";
 import { play } from "@/lib/sound";
 import { useMemo, useState } from "react";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import type { Circle } from "@/lib/types";
-import { saveQuizResult, type SaveResult } from "@/lib/actions";
+import { saveQuizResult, warmUp, type SaveResult } from "@/lib/actions";
 import { RoundReward } from "@/components/speak/round-reward";
 
 type Option = { label: string; boost: Record<string, number> };
@@ -84,6 +85,7 @@ export function CircleQuiz({ circles }: { circles: Circle[] }) {
 
   const choose = (i: number) => {
     setDir(i % 2 ? 1 : -1);
+    if (answers.length === 0) void warmUp().catch(() => {});
     const next = [...answers, i];
     setAnswers(next);
     if (next.length === questions.length) {

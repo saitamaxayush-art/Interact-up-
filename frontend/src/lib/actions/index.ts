@@ -319,6 +319,13 @@ export async function signOut(): Promise<void> {
   redirect("/");
 }
 
+/**
+ * Does nothing. The page calls it the moment a visitor starts something (a booth round, the quiz, a
+ * form), which wakes the serverless function that will handle the real save a few seconds later.
+ * Without it, the first save after the site has been idle waits several seconds for a cold start.
+ */
+export async function warmUp(): Promise<void> {}
+
 // Member saves ---------------------------------------------------------------------
 
 export type SaveResult = Result<{ saved: boolean; streakDays: number | null; certificateCode: string | null; newBadges: Badge[] }>;

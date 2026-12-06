@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Check, X } from "lucide-react";
 import { play } from "@/lib/sound";
 
@@ -11,9 +12,9 @@ export function StampMark({ ok }: { ok: boolean }) {
   return (
     <motion.div
       aria-hidden
-      initial={reduce ? false : { scale: 3, rotate: -30, opacity: 0 }}
+      initial={{ scale: 3, rotate: -30, opacity: 0 }}
       animate={{ scale: 1, rotate: -10, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 420, damping: 18, delay: 1 }}
+      transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 18, delay: 1 }}
       onAnimationStart={() => {
         window.setTimeout(() => play(ok ? "stamp" : "drop"), 1050);
         if (ok) window.setTimeout(() => play("chime"), 1300);

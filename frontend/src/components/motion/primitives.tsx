@@ -1,16 +1,7 @@
 "use client";
 
-import {
-  animate,
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { animate, motion, useInView, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { play } from "@/lib/sound";
 
@@ -61,7 +52,7 @@ export function Parallax({ children, className, speed = 0.2 }: { children: React
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [`${speed * 100}%`, `${-speed * 100}%`]);
   return (
-    <motion.div ref={ref} className={className} style={reduce ? undefined : { y }}>
+    <motion.div ref={ref} className={className} style={{ y: reduce ? 0 : y }}>
       {children}
     </motion.div>
   );
@@ -176,11 +167,12 @@ export function DrawOnScroll({ d, className, viewBox, strokeWidth = 4 }: { d: st
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 80%", "end 60%"] });
   const len = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const full = useMotionValue(1);
   return (
     <div ref={ref} className={className} aria-hidden>
       <svg viewBox={viewBox} className="size-full" fill="none" preserveAspectRatio="none">
         <path d={d} stroke="currentColor" strokeOpacity={0.18} strokeWidth={strokeWidth} strokeDasharray="2 12" strokeLinecap="round" />
-        <motion.path d={d} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" style={reduce ? undefined : { pathLength: len }} />
+        <motion.path d={d} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" style={{ pathLength: reduce ? full : len }} />
       </svg>
     </div>
   );
@@ -195,11 +187,10 @@ export function StampIn({ children, className, rotate = -8, delay = 0 }: { child
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { scale: 2.2, opacity: 0, rotate: rotate - 18 }}
+      initial={{ scale: 2.2, opacity: 0, rotate: rotate - 18 }}
       whileInView={{ scale: 1, opacity: 1, rotate }}
-      style={reduce ? { rotate } : undefined}
       viewport={{ once: true, margin: "-15% 0px" }}
-      transition={{ type: "spring", stiffness: 520, damping: 20, delay }}
+      transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 20, delay }}
     >
       {children}
     </motion.div>
@@ -212,10 +203,10 @@ export function Arrive({ children, className, delay = 0, from = 40 }: { children
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { y: from, rotate: 2, opacity: 0 }}
+      initial={{ y: from, rotate: 2, opacity: 0 }}
       whileInView={{ y: 0, rotate: 0, opacity: 1 }}
       viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ type: "spring", stiffness: 140, damping: 18, delay }}
+      transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 18, delay }}
     >
       {children}
     </motion.div>

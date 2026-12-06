@@ -3,7 +3,8 @@
 import { useId, useMemo, useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import { play } from "@/lib/sound";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { RubberStamp } from "@/components/art/props";
 
 // Shared posts always link to the public site, even when the page is opened locally.

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Mic } from "lucide-react";
 import { play } from "@/lib/sound";

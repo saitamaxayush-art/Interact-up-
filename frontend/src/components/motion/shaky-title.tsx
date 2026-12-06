@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { jitter } from "./kinetic-title";
 
 /** Letters shiver like nervous hands, then settle and stand still. Built for "From shaky to sure". */
@@ -20,7 +21,7 @@ export function ShakyTitle({ lines, className }: { lines: string[]; className?: 
               <motion.span
                 key={ci}
                 className="inline-block"
-                initial={reduce ? false : { x: 0, y: 0, rotate: 0 }}
+                initial={{ x: 0, y: 0, rotate: 0 }}
                 animate={reduce ? undefined : { x: [0, a, -a, a * 0.7, -a * 0.5, a * 0.3, -a * 0.15, 0], y: [0, -a * 0.4, a * 0.4, -a * 0.25, a * 0.15, 0, 0, 0], rotate: [0, -6, 6, -4, 3, -1.5, 0.5, 0] }}
                 transition={{ duration: 1.7, delay: 1.1 + (i % 5) * 0.03, ease: "easeOut" }}
               >
@@ -66,11 +67,11 @@ export function StampTitle({
               <motion.span
                 key={wi}
                 className="mr-[0.22em] inline-block"
-                initial={reduce ? false : { scale: 2.4, opacity: 0, rotate: r * 3 }}
+                initial={{ scale: 2.4, opacity: 0, rotate: r * 3 }}
                 animate={trigger === "mount" ? to : undefined}
                 whileInView={trigger === "view" ? to : undefined}
                 viewport={{ once: true, margin: "-15% 0px" }}
-                transition={{ type: "spring", stiffness: 500, damping: 22, delay: base + i * 0.16 }}
+                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 22, delay: base + i * 0.16 }}
               >
                 {word}
               </motion.span>
@@ -93,9 +94,9 @@ export function RailTitle({ lines, className }: { lines: string[]; className?: s
           key={li}
           aria-hidden
           className="block whitespace-nowrap"
-          initial={reduce ? false : { x: li % 2 ? "60%" : "-60%", opacity: 0 }}
+          initial={{ x: li % 2 ? "60%" : "-60%", opacity: 0 }}
           animate={{ x: "0%", opacity: 1 }}
-          transition={{ type: "spring", stiffness: 90, damping: 18, delay: 1.05 + li * 0.15 }}
+          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 90, damping: 18, delay: 1.05 + li * 0.15 }}
         >
           {line}
         </motion.span>

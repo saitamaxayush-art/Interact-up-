@@ -2,7 +2,8 @@
 
 // One footer scene per page. Every scene is decorative (hidden from assistive tech), only runs
 // while on screen, and has a still version for visitors who prefer reduced motion.
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { PaletteName } from "@/lib/types";
 import { play } from "@/lib/sound";

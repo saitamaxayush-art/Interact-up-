@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useRef } from "react";
 import { StreakBadge } from "@/components/art/stickers";
 import { play } from "@/lib/sound";
@@ -26,13 +27,13 @@ function Rung({ r, i, progress, still }: { r: (typeof rungs)[number]; i: number;
   const badgeRotate = useTransform(lit, [0, 1], [r.tilt - 40, r.tilt]);
   const badgeOpacity = useTransform(lit, [0, 1], [0.3, 1]);
   const badgeFilter = useTransform(lit, (v) => `grayscale(${Math.round((1 - v) * 100)}%)`);
-  const badgeStyle = still ? { rotate: r.tilt } : { scale: badgeScale, rotate: badgeRotate, opacity: badgeOpacity, filter: badgeFilter };
+  const badgeStyle = still ? { scale: 1, rotate: r.tilt, opacity: 1, filter: "grayscale(0%)" } : { scale: badgeScale, rotate: badgeRotate, opacity: badgeOpacity, filter: badgeFilter };
   // Climbing the ladder plays it like a xylophone: one note as each rung lights.
   useMotionValueEvent(lit, "change", (v) => {
     if (!still && v >= 0.5 && (lit.getPrevious() ?? 0) < 0.5) play("note", 0.8, false, i);
   });
   return (
-    <motion.li style={still ? undefined : { x }} className="relative grid grid-cols-[84px_1fr] items-center gap-4 sm:grid-cols-[120px_1fr_auto] sm:gap-6">
+    <motion.li style={{ x: still ? 0 : x }} className="relative grid grid-cols-[84px_1fr] items-center gap-4 sm:grid-cols-[120px_1fr_auto] sm:gap-6">
       <motion.div style={still ? { background: "var(--ink)", color: "var(--field)" } : { background: bg, color }} className="relative z-10 grid aspect-square place-items-center rounded-lg border-[3px] border-ink">
         <span className="text-center">
           <span className="display block text-4xl tabular-nums sm:text-6xl">{r.day}</span>

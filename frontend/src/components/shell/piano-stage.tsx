@@ -2,7 +2,8 @@
 
 // The Speak Booth footer: a wall of level meters that is also a piano. Once sound is on, Bella Ciao
 // plays softly while it is on screen, the keys dance along, and the pointer can play them by hand.
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useInView } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { Music, Pause } from "lucide-react";
 import { jitter } from "@/components/motion/kinetic-title";

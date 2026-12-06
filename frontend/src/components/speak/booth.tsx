@@ -2,7 +2,8 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Mic, RotateCcw, Shuffle, Square } from "lucide-react";
 import type { SpeakMetrics, SpeakPrompt } from "@/lib/types";
@@ -10,7 +11,7 @@ import { useMicLevel } from "@/lib/use-mic-level";
 import { getRecognition, speechSupported, type Recognition } from "@/lib/speech";
 import { FILLER_RE, countFillers, saveAttempt, scoreAttempt, type Breakdown } from "@/lib/speak-score";
 import { CountUp } from "@/components/motion/primitives";
-import { saveSpeakAttempt, type SaveResult } from "@/lib/actions";
+import { saveSpeakAttempt, warmUp, type SaveResult } from "@/lib/actions";
 import { RoundReward } from "./round-reward";
 import { MicSticker } from "@/components/art/stickers";
 import { play } from "@/lib/sound";
@@ -290,6 +291,7 @@ export function SpeakBooth({ prompts }: { prompts: SpeakPrompt[] }) {
     setReward(null);
     stats.current = freshStats();
     // Every round is scored from the mic. It is asked for again each time, so one refusal never sticks.
+    void warmUp().catch(() => {});
     const ok = await startMic();
     if (!ok) {
       setNotice("The booth needs your mic to score the round. Allow it in your browser's site settings, then press Start again. Audio stays on your device.");

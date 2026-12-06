@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useActionState, useEffect, useId, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { play } from "@/lib/sound";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/types";
+import { warmUp } from "@/lib/actions";
 import { StarBadge } from "@/components/art/stickers";
 
 type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -118,6 +119,13 @@ export function ActionForm({
 }) {
   const [state, formAction] = useActionState(action, null);
   const id = useId();
+  // The first touch of any field wakes the server, so pressing submit is not a cold start.
+  const warmed = useRef(false);
+  const warmOnce = () => {
+    if (warmed.current) return;
+    warmed.current = true;
+    void warmUp().catch(() => {});
+  };
   const fieldsErr = state && !state.ok ? state.fields ?? {} : {};
   const values = state && !state.ok ? state.values ?? {} : {};
   useEffect(() => {
@@ -142,7 +150,7 @@ export function ActionForm({
             <p className="display-soft mt-5 text-2xl">{state.data.message}</p>
           </motion.div>
         ) : (
-          <motion.form key="form" action={formAction} noValidate className="grid gap-5" exit={{ opacity: 0, y: -10 }}>
+          <motion.form key="form" action={formAction} onFocusCapture={warmOnce} noValidate className="grid gap-5" exit={{ opacity: 0, y: -10 }}>
             {title && <h3 className="display text-4xl">{title}</h3>}
             {intro && <p className="-mt-2 opacity-85">{intro}</p>}
             {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}

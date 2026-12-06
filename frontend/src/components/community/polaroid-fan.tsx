@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useState, type ReactNode } from "react";
 import { CueCard, MicSticker, NameBadge, StarBadge, TicketStub, UmmBubble } from "@/components/art/stickers";
 
