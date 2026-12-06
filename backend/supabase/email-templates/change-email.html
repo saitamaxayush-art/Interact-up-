@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Confirm your new email for InteractUp</title>
+</head>
+<body style="margin:0;padding:0;background:#ffc531;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Confirm the change so your account keeps working.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffc531;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+        <!-- Wordmark -->
+        <tr>
+          <td style="padding:0 0 20px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="background:#3d0610;border-radius:10px;padding:10px 16px;font-family:'Arial Narrow',Arial,Helvetica,sans-serif;font-size:22px;font-weight:800;letter-spacing:0.5px;color:#ffc531;">
+                  INTERACT<span style="font-size:15px;">&#8593;UP</span>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <!-- Card -->
+        <tr>
+          <td style="background:#fff5da;border:3px solid #3d0610;border-radius:14px;padding:36px 32px;font-family:Arial,Helvetica,sans-serif;color:#3d0610;box-shadow:6px 8px 0 rgba(61,6,16,0.25);">
+            <p style="margin:0 0 8px 0;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#e3242b;">Email change</p>
+            <h1 style="margin:0 0 18px 0;font-family:'Arial Narrow',Arial,Helvetica,sans-serif;font-size:34px;line-height:1.05;font-weight:800;text-transform:uppercase;color:#3d0610;">Confirm your new email</h1>
+            <p style="margin:0 0 14px 0;font-size:16px;line-height:1.6;color:#3d0610;">{{ if .Data.full_name }}Hi {{ .Data.full_name }},{{ else }}Hi there,{{ end }}</p><p style="margin:0 0 14px 0;font-size:16px;line-height:1.6;color:#3d0610;">You asked to change your InteractUp email from <strong>{{ .Email }}</strong> to <strong>{{ .NewEmail }}</strong>. Confirm it to finish the change.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px 0;">
+              <tr>
+                <td style="background:#3d0610;border-radius:8px;box-shadow:3px 4px 0 rgba(61,6,16,0.3);">
+                  <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:15px 26px;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:700;color:#ffc531;text-decoration:none;">Confirm new email</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:0;font-size:14px;line-height:1.6;color:#5a2a33;">If you didn't ask for this, you can ignore this email. Nothing changes until the link is used. Your account keeps using the old email.</p>
+            <p style="margin:26px 0 0 0;padding-top:18px;border-top:2px dotted #3d0610;font-size:13px;line-height:1.55;color:#5a2a33;">
+              Button not working? Copy this link into your browser:<br>
+              <a href="{{ .ConfirmationURL }}" style="color:#3d0610;word-break:break-all;">{{ .ConfirmationURL }}</a>
+            </p>
+          </td>
+        </tr>
+        <!-- Footer -->
+        <tr>
+          <td style="padding:22px 6px 0 6px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#3d0610;">
+            <strong>You don't have to be great to start.</strong><br>
+            InteractUp is a free, student-led public speaking and leadership community in India.<br>
+            For your safety, InteractUp will never ask for your password by email.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
