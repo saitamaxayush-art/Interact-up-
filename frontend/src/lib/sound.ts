@@ -1,7 +1,8 @@
 // Every effect is synthesised with the Web Audio API, so there are no audio files to download.
 // The palette is warm and wooden (marimba notes, soft pops, paper air) through a small room reverb.
 // Sounds answer something the visitor did, or mark a rare moment. Nothing fires per letter.
-// The site starts muted. The visitor turns sound on, and the choice is remembered on this device.
+// Sound is on from the first visit. The visitor can switch it off, and the choice is remembered on this device.
+// Browsers only let audio out after the visitor first interacts with the page, so it begins at that moment.
 
 export type SoundName = "click" | "pop" | "drop" | "thud" | "note" | "whoosh" | "curtain" | "reveal" | "stretch" | "flick" | "chime" | "stamp" | "bell" | "launch" | "open" | "door" | "deal" | "count" | "toggle" | "letter";
 
@@ -32,9 +33,9 @@ const climb = [...scale, 1174.66, 1318.51];
 
 export function soundEnabled() {
   try {
-    return localStorage.getItem(KEY) === "on";
+    return localStorage.getItem(KEY) !== "off";
   } catch {
-    return false;
+    return true;
   }
 }
 

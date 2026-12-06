@@ -2,15 +2,15 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { play, setSoundEnabled, soundLive, subscribeSound, unlockSound, type SoundName } from "@/lib/sound";
+import { play, setSoundEnabled, soundEnabled, subscribeSound, unlockSound, type SoundName } from "@/lib/sound";
 
 /**
  * The corner sound switch, plus one site-wide listener: pressing a control gives a soft wooden tap.
  * Any element can pick its own effect with data-sound="name".
  */
 export function SoundToggle() {
-  // The switch shows what can actually be heard, not just what was chosen on an earlier visit.
-  const on = useSyncExternalStore(subscribeSound, soundLive, () => false);
+  // Sound is on unless the visitor switched it off. The first click, tap or key press lets the browser start it.
+  const on = useSyncExternalStore(subscribeSound, soundEnabled, () => true);
   // What it showed when it was pressed. The same press can unlock audio before the click lands.
   const wasOn = useRef(false);
   useEffect(() => {
@@ -53,8 +53,8 @@ export function SoundToggle() {
       <button
         type="button"
         aria-pressed={on}
-        onPointerDown={() => (wasOn.current = soundLive())}
-        onKeyDown={() => (wasOn.current = soundLive())}
+        onPointerDown={() => (wasOn.current = soundEnabled())}
+        onKeyDown={() => (wasOn.current = soundEnabled())}
         onClick={() => setSoundEnabled(!wasOn.current)}
         className="flex h-12 items-center gap-2 rounded-md border-2 border-[#1b1714] bg-[#fffdf6] px-3 text-sm font-bold text-[#1b1714] shadow-[3px_4px_0_rgba(0,0,0,0.3)] transition-transform hover:-translate-y-0.5"
       >
