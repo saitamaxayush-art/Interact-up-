@@ -63,7 +63,12 @@ export function soundLive() {
  * any gesture so a remembered "on" starts working at once.
  */
 export function unlockSound() {
-  if (soundEnabled() && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) audio();
+  if (soundEnabled() && !micOpen) audio();
+}
+
+/** True when the engine can make sound right now. */
+export function soundRunning() {
+  return rig?.ctx.state === "running";
 }
 
 export function setSoundEnabled(on: boolean) {
@@ -122,6 +127,10 @@ function audio(): Rig | null {
     wet.connect(room).connect(level).connect(limiter);
     rig = { ctx, dry, wet, noise: noiseBuffer(ctx, 2, 0) };
     ctx.addEventListener("statechange", () => window.dispatchEvent(new Event(EVENT)));
+    // Coming back to the tab, or the system pausing audio for a call, should not leave the site mute.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && soundEnabled() && ctx.state !== "running" && ctx.state !== "closed") void ctx.resume();
+    });
   }
   // Not just "suspended": iOS also parks audio as "interrupted" after a call or an app switch.
   if (rig.ctx.state !== "running" && rig.ctx.state !== "closed") void rig.ctx.resume();
@@ -184,11 +193,26 @@ export function play(name: SoundName, strength = 1, force = false, step = 0) {
   if (typeof window === "undefined" || (!force && (micOpen || !soundEnabled()))) return;
   const now = performance.now();
   if (now - (lastPlayed[name] ?? 0) < (gaps[name] ?? 40)) return;
-  lastPlayed[name] = now;
-  // Before the first gesture a sound would only queue up and burst out later, so skip it.
-  if (!force && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   const r = audio();
   if (!r) return;
+  if (r.ctx.state === "running") {
+    lastPlayed[name] = now;
+    voice(r, name, strength, step);
+    return;
+  }
+  // Not running yet (a fresh page, or the browser is still waking it). Waiting for it, instead of
+  // scheduling into a stopped clock, means the sound lands once it is live and never bursts out later.
+  // If the browser refuses (no gesture yet) this stays silent and queues nothing.
+  const woke = r.ctx.resume();
+  void Promise.race([woke, new Promise((res) => setTimeout(res, 400))]).then(() => {
+    if (r.ctx.state === "running" && (force || (!micOpen && soundEnabled())) && performance.now() - (lastPlayed[name] ?? 0) >= (gaps[name] ?? 40)) {
+      lastPlayed[name] = performance.now();
+      voice(r, name, strength, step);
+    }
+  }).catch(() => {});
+}
+
+function voice(r: Rig, name: SoundName, strength: number, step: number) {
   const v = Math.max(0.1, Math.min(1, strength));
   switch (name) {
     case "click": // soft wooden tap

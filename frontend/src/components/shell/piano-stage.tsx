@@ -7,7 +7,7 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { Music, Pause } from "lucide-react";
 import { jitter } from "@/components/motion/kinetic-title";
-import { audioRig, micIsOpen, pianoNote, setSoundEnabled, soundEnabled, subscribeSound } from "@/lib/sound";
+import { audioRig, micIsOpen, pianoNote, setSoundEnabled, soundEnabled, soundRunning, subscribeSound, warmSound } from "@/lib/sound";
 import { startTheme } from "@/lib/theme-music";
 
 // D major pentatonic (B minor's relative) over six octaves: every key agrees with the music underneath.
@@ -20,22 +20,6 @@ function closestKey(midi: number) {
   return KEYS.reduce((best, k, i) => (Math.abs(k - midi) < Math.abs(KEYS[best] - midi) ? i : best), 0);
 }
 
-/** True once the visitor has made a gesture that lets the browser play audio. */
-function useAudioUnlocked() {
-  const [unlocked, setUnlocked] = useState(false);
-  useEffect(() => {
-    const check = () => {
-      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
-      setUnlocked(true);
-    };
-    check();
-    const events = ["pointerup", "keydown", "click"] as const;
-    events.forEach((e) => window.addEventListener(e, check));
-    return () => events.forEach((e) => window.removeEventListener(e, check));
-  }, []);
-  return unlocked;
-}
-
 export function PianoStage() {
   const root = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLDivElement>(null);
@@ -45,7 +29,8 @@ export function PianoStage() {
   const still = !!useReducedMotion();
   const sound = useSyncExternalStore(subscribeSound, soundEnabled, () => false);
   const mic = useSyncExternalStore(subscribeSound, micIsOpen, () => false);
-  const unlocked = useAudioUnlocked();
+  // Whether the browser is really letting sound out, which can be true before any click.
+  const unlocked = useSyncExternalStore(subscribeSound, soundRunning, () => false);
   const [paused, setPaused] = useState(false);
   const [label, setLabel] = useState<{ id: number; key: number } | null>(null);
   const playing = live && sound && !mic && !paused && unlocked;
@@ -55,6 +40,11 @@ export function PianoStage() {
   const flash = useCallback((i: number, power: number) => {
     struck.current[i] = Math.max(struck.current[i], power);
   }, []);
+
+  // Wake the audio engine as soon as the piano is on screen with sound on.
+  useEffect(() => {
+    if (live && sound && !mic) warmSound();
+  }, [live, sound, mic]);
 
   useEffect(() => {
     if (!playing) return;
@@ -99,7 +89,11 @@ export function PianoStage() {
     lastKey.current = i;
     flash(i, 1);
     setLabel((l) => ({ id: (l?.id ?? 0) + 1, key: i }));
-    if (!sound || mic || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+    if (!sound || mic) return;
+    if (!soundRunning()) {
+      warmSound();
+      return;
+    }
     pianoNote(KEYS[i], { vol: 0.12, length: 2 });
   };
 
