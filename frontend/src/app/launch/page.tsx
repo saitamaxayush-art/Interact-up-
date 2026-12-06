@@ -94,7 +94,7 @@ export default function LaunchPage() {
             <h2 id="submit-title" className="display text-[13vw] sm:text-8xl">
               Submit your pitch
             </h2>
-            <p className="measure mt-5 text-lg">Reviewers are community members who have built or worked at startups. They reply by email.</p>
+            <p className="measure mt-5 text-lg">Reviewers are community members who have built or worked at startups. We&apos;ll be in touch by email.</p>
           </div>
           <ActionForm
             action={submitPitch}

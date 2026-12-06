@@ -93,10 +93,9 @@ export async function submitInquiry(_prev: FormState, formData: FormData): Promi
     if (error) return { ok: false, error: TRY_AGAIN, values: keep(raw) };
     if (data === "rate_limited") return { ok: false, error: SLOW_DOWN, values: keep(raw) };
   }
-  const who = d.type === "college" ? "campus team" : d.type === "partner" ? "partnerships team" : "coaching team";
   return {
     ok: true,
-    data: { message: `Thanks ${d.name.split(" ")[0]}. The ${who} will reply to ${d.email}.` },
+    data: { message: `Thanks ${d.name.split(" ")[0]}. We've received your message and will be in touch at ${d.email}.` },
   };
 }
 
@@ -126,7 +125,7 @@ export async function submitPitch(_prev: FormState, formData: FormData): Promise
   }
   return {
     ok: true,
-    data: { message: `"${d.title}" is in the queue. Reviewers reply to ${d.email}.` },
+    data: { message: `"${d.title}" is in the queue. We'll be in touch at ${d.email}.` },
   };
 }
 
@@ -168,7 +167,7 @@ export async function registerForEvent(_prev: FormState, formData: FormData): Pr
         return { ok: false, error: TRY_AGAIN, values: keep(raw) };
     }
   }
-  return { ok: true, data: { message: `You're on the list, ${first}. Details go to ${d.email}.` } };
+  return { ok: true, data: { message: `You're on the list, ${first}. We'll be in touch at ${d.email} with details.` } };
 }
 
 // Auth -------------------------------------------------------------------------
