@@ -2,21 +2,21 @@
 
 import { motion } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { useState, type ReactNode } from "react";
-import { CueCard, MicSticker, NameBadge, StarBadge, TicketStub, UmmBubble } from "@/components/art/stickers";
+import Image from "next/image";
+import { useState } from "react";
 
-const shots: { caption: string; scene: ReactNode; bg: string }[] = [
-  { caption: "debate night", bg: "#1f5fd6", scene: <MicSticker className="w-3/4" bg="#ffa62b" fg="#2b1200" /> },
-  { caption: "wellness mixer", bg: "#d7263d", scene: <StarBadge className="w-3/4" bg="#fff4e2" fg="#2b1200" label="NEW FRIENDS" /> },
-  { caption: "casing finals", bg: "#0b6e4b", scene: <TicketStub className="w-11/12" bg="#fff4e2" fg="#0b6e4b" label="TEAM OF 3" /> },
-  { caption: "open mic", bg: "#2b1200", scene: <UmmBubble className="w-4/5" /> },
-  { caption: "theatre reading", bg: "#ff5d3a", scene: <CueCard className="w-11/12" label="Act one, scene two" /> },
-  { caption: "city meetup", bg: "#1f5fd6", scene: <NameBadge className="w-4/5" label="Hi, I'm new" /> },
+const shots: { caption: string; src: string; alt: string }[] = [
+  { caption: "debate night", src: "/photos/community/debate.webp", alt: "A student speaks with index cards while teammates take notes during a debate night." },
+  { caption: "wellness mixer", src: "/photos/community/wellness.webp", alt: "Students laugh together over chai and board games on a campus lawn." },
+  { caption: "casing finals", src: "/photos/community/casing.webp", alt: "A team presents a case in front of a whiteboard while judges take notes." },
+  { caption: "open mic", src: "/photos/community/openmic.webp", alt: "A student performs at a microphone while the audience laughs." },
+  { caption: "theatre reading", src: "/photos/community/theatre.webp", alt: "Students read scripts aloud in a half circle in a rehearsal room." },
+  { caption: "city meetup", src: "/photos/community/meetup.webp", alt: "Two people shake hands at a cafe meetup while others chat nearby." },
 ];
 
 /**
  * A stack of instant photos. Click to fan them out; drag any one around.
- * Illustrated scenes stand in until real event photos are added.
+ * Scenes are AI-generated pictures of the kinds of events we host.
  */
 export function PolaroidFan() {
   const [fanned, setFanned] = useState(false);
@@ -43,8 +43,8 @@ export function PolaroidFan() {
               }
               transition={{ type: "spring", stiffness: 160, damping: 18, delay: fanned ? i * 0.04 : 0 }}
             >
-              <div className="grid aspect-square place-items-center" style={{ background: s.bg }}>
-                {s.scene}
+              <div className="relative aspect-square overflow-hidden bg-[#2b1200]">
+                <Image src={s.src} alt={s.alt} fill sizes="240px" draggable={false} className="pointer-events-none object-cover select-none" />
               </div>
               <figcaption className="hand absolute inset-x-0 bottom-2 text-center text-2xl">{s.caption}</figcaption>
             </motion.figure>
@@ -55,7 +55,7 @@ export function PolaroidFan() {
         <button type="button" data-sound="deal" className="btn" onClick={() => setFanned((f) => !f)} aria-pressed={fanned}>
           {fanned ? "Stack them back" : "Spread the photos"}
         </button>
-        <p className="mt-3 text-sm opacity-80">Illustrations for now. Real event photos will replace them.</p>
+        <p className="mt-3 text-sm opacity-80">These pictures are AI-generated to show the kinds of events we host. Real event photos will replace them.</p>
       </div>
     </div>
   );

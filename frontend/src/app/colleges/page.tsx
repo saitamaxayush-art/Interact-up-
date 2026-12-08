@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { CalendarDays, Phone, Presentation, Puzzle, Users, type LucideIcon } from "lucide-react";
 import { PageShell } from "@/components/shell/page-shell";
 import { StampTitle } from "@/components/motion/shaky-title";
@@ -14,12 +15,12 @@ export const metadata: Metadata = {
   description: "Bring the InteractUp University Immersion Program to your campus: speaking drills, team challenges and a closing showcase run by student facilitators.",
 };
 
-const steps: { t: string; d: string; icon: LucideIcon; bg: string }[] = [
-  { t: "Call with your team", d: "We learn what your students need: placements, viva confidence, club leadership or all three.", icon: Phone, bg: "#f2f8ff" },
-  { t: "Plan the day", d: "Pick a format: half day, full day or a four-week series. We share a run sheet you can take to your principal.", icon: CalendarDays, bg: "#ffe08a" },
-  { t: "Drills in small groups", d: "Groups of eight to ten with a facilitator. Everyone speaks several times before lunch.", icon: Users, bg: "#f2f8ff" },
-  { t: "Team challenge", d: "Mixed teams solve a real case and present it. Practise structure, roles and speaking under time.", icon: Puzzle, bg: "#ffd2c2" },
-  { t: "Closing showcase", d: "Students present to faculty and peers. Participants get certificates with public verification IDs.", icon: Presentation, bg: "#f2f8ff" },
+const steps: { t: string; d: string; icon: LucideIcon; bg: string; photo: string; alt: string }[] = [
+  { t: "Call with your team", d: "We learn what your students need: placements, viva confidence, club leadership or all three.", icon: Phone, bg: "#f2f8ff", photo: "/photos/colleges/step-1.webp", alt: "A faculty member and two student leaders on a video call about a campus day." },
+  { t: "Plan the day", d: "Pick a format: half day, full day or a four-week series. We share a run sheet you can take to your principal.", icon: CalendarDays, bg: "#ffe08a", photo: "/photos/colleges/step-2.webp", alt: "A coordinator and a student facilitator plan the day over a printed run sheet." },
+  { t: "Drills in small groups", d: "Groups of eight to ten with a facilitator. Everyone speaks several times before lunch.", icon: Users, bg: "#f2f8ff", photo: "/photos/colleges/step-3.webp", alt: "A student speaks to a small group seated in a circle while a facilitator takes notes." },
+  { t: "Team challenge", d: "Mixed teams solve a real case and present it. Practise structure, roles and speaking under time.", icon: Puzzle, bg: "#ffd2c2", photo: "/photos/colleges/team-challenge.webp", alt: "A mixed team presents its solution at a whiteboard while faculty take notes." },
+  { t: "Closing showcase", d: "Students present to faculty and peers. Participants get certificates with public verification IDs.", icon: Presentation, bg: "#f2f8ff", photo: "/photos/colleges/step-5.webp", alt: "A student presents on a college auditorium stage to faculty and peers." },
 ];
 
 const gets = [
@@ -79,15 +80,18 @@ export default function CollegesPage() {
                   Step {i + 1} of {steps.length}
                 </span>
                 <article
-                  className="-mt-[3px] flex h-[52vh] max-h-[440px] min-h-[320px] w-[78vw] flex-col justify-between rounded-lg rounded-tl-none border-[3px] border-ink p-7 text-ink shadow-[8px_10px_0_rgba(10,33,72,0.35)] sm:w-[44vw] lg:w-[32vw]"
+                  className="-mt-[3px] flex h-[68vh] max-h-[560px] min-h-[440px] w-[78vw] flex-col overflow-hidden rounded-lg rounded-tl-none border-[3px] border-ink text-ink shadow-[8px_10px_0_rgba(10,33,72,0.35)] sm:w-[44vw] lg:w-[32vw]"
                   style={{ background: s.bg }}
                 >
-                  <span aria-hidden className="display text-[7rem] leading-none text-transparent [-webkit-text-stroke:3px_#0a2148]">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="display-soft text-4xl">{s.t}</h3>
-                    <p className="mt-3 text-lg">{s.d}</p>
+                  <div className="relative min-h-0 flex-1 border-b-[3px] border-ink bg-ink">
+                    <Image src={s.photo} alt={s.alt} fill sizes="(min-width: 1024px) 32vw, (min-width: 640px) 44vw, 78vw" className="object-cover" />
+                    <span aria-hidden className="display absolute bottom-2 left-4 text-6xl leading-none text-transparent [-webkit-text-stroke:2px_#ffffff] drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]">
+                      {i + 1}
+                    </span>
+                  </div>
+                  <div className="p-5">
+                    <h3 className="display-soft text-3xl">{s.t}</h3>
+                    <p className="mt-2 text-base">{s.d}</p>
                   </div>
                 </article>
               </li>
