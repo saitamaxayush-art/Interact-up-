@@ -3,14 +3,14 @@
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Mic, Search } from "lucide-react";
 import { Logo } from "@/components/art/stickers";
 import { Magnetic } from "@/components/motion/primitives";
 import { BackstagePass } from "./backstage-pass";
 
 /** Header objects each carry their own paper edge, so they stay legible over any band of colour. */
-export function SiteHeader({ hideBooth = false }: { hideBooth?: boolean }) {
+export function SiteHeader({ hideBooth = false, account }: { hideBooth?: boolean; account?: ReactNode }) {
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const reduce = useReducedMotion();
@@ -52,6 +52,8 @@ export function SiteHeader({ hideBooth = false }: { hideBooth?: boolean }) {
             )}
           </div>
         </motion.div>
+        {/* The profile circle stays put like the pass, so your profile (or sign in) is always one tap away. */}
+        {account && <div className="pointer-events-auto mt-1 shrink-0">{account}</div>}
         {/* The menu pass stays hanging at all times, so it can always be pulled. */}
         <div className="pointer-events-auto -mt-3 shrink-0 sm:-mt-4">
           <BackstagePass />

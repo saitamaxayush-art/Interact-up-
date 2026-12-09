@@ -38,6 +38,22 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   }
 });
 
+/** Just enough to draw the header's profile circle: signed in or not, and a name for the initial. */
+export const getHeaderIdentity = cache(async (): Promise<{ name: string } | null> => {
+  await io();
+  const supabase = await createClient();
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    if (error || !data?.claims?.sub) return null;
+    const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", data.claims.sub).maybeSingle();
+    const email = typeof data.claims.email === "string" ? data.claims.email : "";
+    return { name: profile?.full_name || email.split("@")[0] || "Member" };
+  } catch {
+    return null;
+  }
+});
+
 /** Guests go to sign in; signed-in members who are not admins get a 404. */
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await getCurrentUser();
