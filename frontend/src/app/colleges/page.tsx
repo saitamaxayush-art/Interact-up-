@@ -62,6 +62,7 @@ export default function CollegesPage() {
           <StampTitle as="h2" trigger="view" lines={["How a campus", "day works"]} className="display text-[14vw] sm:text-8xl" />
           <p className="hand mb-2 -rotate-2 text-2xl">five steps, one run sheet</p>
         </div>
+        <p className="mx-auto mt-2 max-w-7xl text-sm opacity-80">These pictures are AI-generated to show what a campus day looks like. Real photos will replace them.</p>
       </div>
       <HorizontalWords height={340}>
         <ol className="flex flex-col gap-10 motion-safe:flex-row motion-safe:items-center motion-safe:gap-[6vw]">
